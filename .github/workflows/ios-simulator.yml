@@ -50,14 +50,19 @@ jobs:
 
       - name: Pick a simulator
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
+          SDKV=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          xcrun simctl list runtimes | tee -a shots/environment.txt
+          UDID=$(xcrun simctl list devices available -j | SDKV="$SDKV" python3 -c '
+          import json, os, sys
+          want = "iOS-" + os.environ["SDKV"].replace(".", "-")
           devs = json.load(sys.stdin)["devices"]
           cands = [(rt, d) for rt, lst in devs.items() if "iOS" in rt for d in lst
                    if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]]
-          cands.sort(key=lambda t: [int(x) for x in t[0].split("iOS-")[-1].split("-")])
+          ver = lambda rt: [int(x) for x in rt.split("iOS-")[-1].split("-")]
+          # the runtime of the selected Xcode first (a newer one can take forever to boot), else the newest
+          cands.sort(key=lambda t: (t[0].endswith(want), ver(t[0])))
           rt, d = cands[-1]
-          sys.stderr.write("simulator: %s (%s)\n" % (d["name"], rt.split(".")[-1]))
+          sys.stderr.write("simulator: %s (%s), SDK %s\n" % (d["name"], rt.split(".")[-1], os.environ["SDKV"]))
           print(d["udid"])
           ' 2> shots/simulator.txt)
           cat shots/simulator.txt
@@ -74,37 +79,60 @@ jobs:
           echo "APP=$APP" >> "$GITHUB_ENV"
           echo "built: $APP" | tee -a shots/environment.txt
 
-      - name: Boot the simulator
+      # The compiled simulator app itself, so it can be installed in a
+      # simulator on another Mac without building there (xcrun simctl install).
+      - name: Package the app
         run: |
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          xcrun simctl location "$UDID" set 25.2048,55.2708 || true
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID" || true
+          mkdir -p dist
+          ditto -c -k --keepParent "$APP" dist/Swappo-simulator.zip
+          ls -la dist
+
+      - name: Upload the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-app
+          path: dist/Swappo-simulator.zip
+          retention-days: 14
+
+      - name: Boot the simulator
+        timeout-minutes: 15
+        run: |
+          set -x
+          # every simctl call gets a time limit: one of them hung for 10+ minutes on the first run
+          run_max() { secs=$1; shift; ( "$@" ) & p=$!; ( sleep "$secs"; kill $p 2>/dev/null ) & w=$!; wait $p; rc=$?; kill $w 2>/dev/null || true; return $rc; }
+          run_max 60 xcrun simctl boot "$UDID" || true
+          run_max 480 xcrun simctl bootstatus "$UDID" || true
+          xcrun simctl list devices | grep "$UDID" | tee -a shots/simulator.txt
+          run_max 30 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          run_max 30 xcrun simctl location "$UDID" set 25.2048,55.2708 || true
+          run_max 120 xcrun simctl install "$UDID" "$APP"
+          run_max 30 xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID" || true
 
       - name: Launch on each page and take a screenshot
+        timeout-minutes: 20
         run: |
+          set -x
+          run_max() { secs=$1; shift; ( "$@" ) & p=$!; ( sleep "$secs"; kill $p 2>/dev/null ) & w=$!; wait $p; rc=$?; kill $w 2>/dev/null || true; return $rc; }
           KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" js/supabase.js | head -1)
-          ITEM=$(curl -s "https://cbhdjqionkvqiflmqchu.supabase.co/rest/v1/items?status=eq.available&is_giveaway=eq.false&select=id&order=views_count.desc&limit=1" -H "apikey: $KEY" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])' || echo "")
+          ITEM=$(curl -s --max-time 15 "https://cbhdjqionkvqiflmqchu.supabase.co/rest/v1/items?status=eq.available&is_giveaway=eq.false&select=id&order=views_count.desc&limit=1" -H "apikey: $KEY" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])' || echo "")
           shot() {
             name="$1"; url="$2"
             python3 -c 'import json,sys; p=sys.argv[1]; c=json.load(open(p)); c["server"]["url"]=sys.argv[2]; json.dump(c,open(p,"w"))' "$APP/capacitor.config.json" "$url"
-            xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-            xcrun simctl install "$UDID" "$APP"
-            xcrun simctl launch "$UDID" "$BUNDLE_ID"
+            run_max 20 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+            run_max 120 xcrun simctl install "$UDID" "$APP" || true
+            run_max 60 xcrun simctl launch "$UDID" "$BUNDLE_ID" || true
             sleep "${3:-16}"
-            xcrun simctl io "$UDID" screenshot "shots/$name.png"
-            echo "$name  $url" >> shots/pages.txt
+            run_max 60 xcrun simctl io "$UDID" screenshot "shots/$name.png" || true
+            echo "$name  $url  $(date -u +%H:%M:%S)" >> shots/pages.txt
           }
-          shot 01-home-debug   "https://www.swappo.ae/?appdebug=1" 22
+          shot 01-home-debug   "https://www.swappo.ae/?appdebug=1" 25
           shot 02-home         "https://www.swappo.ae/"
           shot 03-market       "https://www.swappo.ae/pages/catalogue.html"
           shot 04-gifts        "https://www.swappo.ae/pages/giveaway.html"
           shot 05-product      "https://www.swappo.ae/pages/product.html?id=$ITEM"
           shot 06-login        "https://www.swappo.ae/pages/login.html"
           shot 07-apex-debug   "https://swappo.ae/?appdebug=1"
-          xcrun simctl spawn "$UDID" log show --last 6m --style compact --predicate 'process == "App"' 2>/dev/null | grep -E "⚡️|Capacitor|WebView|error|Error" | tail -80 > shots/app-log.txt || true
+          ( run_max 90 xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate 'process == "App"' 2>/dev/null | grep -E "⚡️|Capacitor|WebView|error|Error" | tail -80 > shots/app-log.txt ) || true
 
       - name: Keep the build log on failure
         if: failure()
