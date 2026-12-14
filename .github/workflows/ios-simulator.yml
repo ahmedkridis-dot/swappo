@@ -1,0 +1,122 @@
+# Builds the iOS app (Capacitor wrapper) on a GitHub-hosted Mac, launches it
+# in an iPhone simulator on a few pages and keeps the screenshots.
+# No Apple account and no signing needed: simulator build only.
+# Why here: the local Mac could not build (Xcode build service hang), and a
+# screenshot of the real app is the only honest answer to "does it work?".
+name: iOS simulator build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-simulator.yml'
+      - 'ios/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, launch, screenshot
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      BUNDLE_ID: ae.swappo.app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Environment
+        run: |
+          mkdir -p shots
+          { sw_vers; xcodebuild -version; echo "CocoaPods $(pod --version)"; } | tee shots/environment.txt
+
+      - name: Sync Capacitor (config + CocoaPods)
+        run: npx cap sync ios
+
+      - name: Pick a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devs = json.load(sys.stdin)["devices"]
+          cands = [(rt, d) for rt, lst in devs.items() if "iOS" in rt for d in lst
+                   if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]]
+          cands.sort(key=lambda t: [int(x) for x in t[0].split("iOS-")[-1].split("-")])
+          rt, d = cands[-1]
+          sys.stderr.write("simulator: %s (%s)\n" % (d["name"], rt.split(".")[-1]))
+          print(d["udid"])
+          ' 2> shots/simulator.txt)
+          cat shots/simulator.txt
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Build (simulator, no signing)
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|warning: unable|BUILD SUCCEEDED|BUILD FAILED|^\*\* " || true
+          grep -q "BUILD SUCCEEDED" build.log
+          APP=$(find build/Build/Products -maxdepth 2 -name "App.app" | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "built: $APP" | tee -a shots/environment.txt
+
+      - name: Boot the simulator
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl location "$UDID" set 25.2048,55.2708 || true
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID" || true
+
+      - name: Launch on each page and take a screenshot
+        run: |
+          KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" js/supabase.js | head -1)
+          ITEM=$(curl -s "https://cbhdjqionkvqiflmqchu.supabase.co/rest/v1/items?status=eq.available&is_giveaway=eq.false&select=id&order=views_count.desc&limit=1" -H "apikey: $KEY" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])' || echo "")
+          shot() {
+            name="$1"; url="$2"
+            python3 -c 'import json,sys; p=sys.argv[1]; c=json.load(open(p)); c["server"]["url"]=sys.argv[2]; json.dump(c,open(p,"w"))' "$APP/capacitor.config.json" "$url"
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch "$UDID" "$BUNDLE_ID"
+            sleep "${3:-16}"
+            xcrun simctl io "$UDID" screenshot "shots/$name.png"
+            echo "$name  $url" >> shots/pages.txt
+          }
+          shot 01-home-debug   "https://www.swappo.ae/?appdebug=1" 22
+          shot 02-home         "https://www.swappo.ae/"
+          shot 03-market       "https://www.swappo.ae/pages/catalogue.html"
+          shot 04-gifts        "https://www.swappo.ae/pages/giveaway.html"
+          shot 05-product      "https://www.swappo.ae/pages/product.html?id=$ITEM"
+          shot 06-login        "https://www.swappo.ae/pages/login.html"
+          shot 07-apex-debug   "https://swappo.ae/?appdebug=1"
+          xcrun simctl spawn "$UDID" log show --last 6m --style compact --predicate 'process == "App"' 2>/dev/null | grep -E "⚡️|Capacitor|WebView|error|Error" | tail -80 > shots/app-log.txt || true
+
+      - name: Keep the build log on failure
+        if: failure()
+        run: |
+          mkdir -p shots
+          tail -150 build.log > shots/build-log-tail.txt 2>/dev/null || true
+          grep -E "error:" build.log | head -40 > shots/build-errors.txt 2>/dev/null || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshots
+          path: shots/
+          retention-days: 14

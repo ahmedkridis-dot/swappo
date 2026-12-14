@@ -2,7 +2,7 @@
    Swappo — Push notifications (Capacitor native bridge)
    Vanilla wrapper around window.Capacitor.Plugins.PushNotifications.
    On the web there is no Capacitor, this script is a no-op.
-   On iOS / Android the user is asked once at launch for notification
+   On iOS / Android a signed-in member is asked once for notification
    permission; on grant we register, receive an APNs/FCM token, and
    upsert it into Supabase public.push_tokens (migration 025) so the
    push-fanout worker can dispatch notifs on new offers / messages /
@@ -77,22 +77,34 @@
   }
 
   // ---- Init ------------------------------------------------------------
-  async function init() {
+  // The system prompt is shown only once a member is signed in: before that
+  // there is nobody to attach the device to, and a prompt on the very first
+  // screen is the one people refuse (and Apple's reviewers dislike).
+  async function _signedInUser() {
+    var u = (window.SwappoAuth && window.SwappoAuth.getFastUser) ? window.SwappoAuth.getFastUser() : null;
+    if (u && u.id) return u;
     try {
+      var sess = await window.db.auth.getSession();
+      return sess && sess.data && sess.data.session ? sess.data.session.user : null;
+    } catch (e) { return null; }
+  }
+  async function _registerIfSignedIn() {
+    try {
+      if (!(await _signedInUser())) return;
       var perm = await PushNotifications.checkPermissions();
       if (perm.receive !== 'granted') {
-        // We only ask once per install — Apple HIG. Capacitor handles
-        // the system dialog; if the user denied earlier, requestPermissions
-        // returns the same status without re-prompting.
+        // Asked once per install; if the member refused earlier,
+        // requestPermissions returns the same status without re-prompting.
         var req = await PushNotifications.requestPermissions();
         if (req.receive !== 'granted') return;
       }
       await PushNotifications.register();
     } catch (err) {
-      console.warn('[push.init]', err && err.message);
-      return;
+      console.warn('[push.register]', err && err.message);
     }
+  }
 
+  async function init() {
     PushNotifications.addListener('registration', function (token) {
       _persistToken(token && token.value);
     });
@@ -121,11 +133,11 @@
     // install attaches the device to the new user immediately.
     if (window.db && window.db.auth && window.db.auth.onAuthStateChange) {
       window.db.auth.onAuthStateChange(function (event) {
-        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-          PushNotifications.register().catch(function () {});
-        }
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') _registerIfSignedIn();
       });
     }
+
+    _registerIfSignedIn();
   }
 
   if (document.readyState === 'loading') {

@@ -150,10 +150,40 @@
     } catch (e) {}
   }
 
+  // ?appdebug=1 — a small readout of what the native bridge exposes on this
+  // page. Used by the simulator screenshots (.github/workflows/ios-simulator.yml).
+  function renderDebug() {
+    var on = false;
+    try { on = new URLSearchParams(location.search).get('appdebug') === '1'; } catch (e) {}
+    if (!on) return;
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden';
+    document.body.appendChild(probe);
+    var cs = getComputedStyle(probe);
+    var plugins = cap && cap.Plugins ? Object.keys(cap.Plugins) : [];
+    var headers = cap && cap.PluginHeaders ? cap.PluginHeaders.map(function (h) { return h.name; }) : [];
+    var lines = [
+      'native=' + native + ' platform=' + platform + ' sim=' + sim,
+      'Capacitor=' + (cap ? 'yes' : 'NO') + ' nativePromise=' + (cap && typeof cap.nativePromise),
+      'Plugins(' + plugins.length + ')=' + plugins.join(','),
+      'Headers(' + headers.length + ')=' + headers.join(','),
+      'safe-area top=' + cs.paddingTop + ' bottom=' + cs.paddingBottom,
+      'viewport=' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio,
+      'host=' + location.host + ' sw=' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off')
+    ];
+    probe.remove();
+    var box = document.createElement('pre');
+    box.id = 'swp-appdebug';
+    box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 70px);z-index:9800;margin:0;background:rgba(17,17,17,.92);color:#7CFFB2;font:11px/1.45 ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-all';
+    box.textContent = lines.join('\n');
+    document.body.appendChild(box);
+  }
+
   function init() {
     renderTabs();
     if (!navigator.onLine) showOffline();
     wireNative();
+    renderDebug();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
