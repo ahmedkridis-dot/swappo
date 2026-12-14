@@ -6,7 +6,10 @@
        (hidden on full-screen tasks: product, chat, publish, sign-in)
      · no cookie banner (nothing to consent to in the app), no duplicate
        "Drop an Item" button in the header
-     · notch / home-indicator safe areas, status bar style
+     · notch / home-indicator safe areas, status bar style (viewport-fit is
+       set by the inline "swp-app-boot" snippet in each page's <head>, before
+       the first layout)
+     · location through the native plugin (one system prompt, no web prompt)
      · "No connection" screen instead of a browser error page
      · Android back button → history
    Activates when window.Capacitor says we are native. For a browser test:
@@ -32,6 +35,48 @@
   var html = document.documentElement;
   html.classList.add('swp-app');
   if (native) html.classList.add('swp-native', 'swp-' + platform);
+
+  // ── Location: one native permission, no web prompt ──
+  // Inside the app, navigator.geolocation makes WKWebView ask
+  // "www.swappo.ae would like to use your current location" on every page
+  // (seen on the first simulator screenshots, 2026-12-14). Route the two
+  // calls the site uses through the native Geolocation plugin instead: iOS /
+  // Android then ask once, with the app's own permission dialog.
+  (function geoShim() {
+    var G = native && cap.Plugins && cap.Plugins.Geolocation;
+    if (!G || !navigator.geolocation) return;
+    function fail(cb, e) {
+      var msg = (e && e.message) || 'Location unavailable';
+      if (cb) cb({ code: /denied|permission/i.test(msg) ? 1 : 2, message: msg, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+    }
+    function opts(o) {
+      o = o || {};
+      return { enableHighAccuracy: !!o.enableHighAccuracy, timeout: o.timeout || 10000, maximumAge: o.maximumAge || 0 };
+    }
+    var shim = {
+      getCurrentPosition: function (ok, err, o) {
+        G.getCurrentPosition(opts(o)).then(function (pos) { if (ok) ok(pos); }, function (e) { fail(err, e); });
+      },
+      watchPosition: function (ok, err, o) {
+        var id = Math.floor(Math.random() * 1e9), handle = null, cleared = false;
+        G.watchPosition(opts(o), function (pos, e) { if (e) fail(err, e); else if (pos && ok) ok(pos); })
+          .then(function (h) { handle = h; if (cleared) G.clearWatch({ id: h }); }, function (e) { fail(err, e); });
+        shim._w[id] = function () { cleared = true; if (handle) G.clearWatch({ id: handle }); };
+        return id;
+      },
+      clearWatch: function (id) { if (shim._w[id]) { shim._w[id](); delete shim._w[id]; } },
+      _w: {}
+    };
+    try { Object.defineProperty(navigator, 'geolocation', { value: shim, configurable: true }); } catch (e) {}
+    if (navigator.geolocation !== shim) {
+      try {
+        navigator.geolocation.getCurrentPosition = shim.getCurrentPosition;
+        navigator.geolocation.watchPosition = shim.watchPosition;
+        navigator.geolocation.clearWatch = shim.clearWatch;
+      } catch (e2) {}
+    }
+    window.__swpGeoShim = (navigator.geolocation === shim) ? 'replaced' : 'patched';
+  })();
 
   var inPages = /\/pages\//.test(location.pathname);
   var P = inPages ? '' : 'pages/';
@@ -156,6 +201,9 @@
     var on = false;
     try { on = new URLSearchParams(location.search).get('appdebug') === '1'; } catch (e) {}
     if (!on) return;
+    setTimeout(_renderDebug, 1500);     // after the viewport-fit change has been applied
+  }
+  function _renderDebug() {
     var probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden';
     document.body.appendChild(probe);
@@ -169,7 +217,7 @@
       'Headers(' + headers.length + ')=' + headers.join(','),
       'safe-area top=' + cs.paddingTop + ' bottom=' + cs.paddingBottom,
       'viewport=' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio,
-      'host=' + location.host + ' sw=' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off')
+      'host=' + location.host + ' sw=' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off') + ' geo=' + (window.__swpGeoShim || 'web')
     ];
     probe.remove();
     var box = document.createElement('pre');
