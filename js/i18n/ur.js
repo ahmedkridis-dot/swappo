@@ -673,6 +673,7 @@
     app_offline_title: "کنکشن نہیں",
     app_offline_text: "اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
     app_retry: "دوبارہ کوشش کریں",
+    app_back: "واپس",
     price_drop_badge: "قیمت کم ہوئی",
     // Onboarding last screen: list one item to unlock the first gift claim
     ob_unlock_step: "ایک آخری بات",

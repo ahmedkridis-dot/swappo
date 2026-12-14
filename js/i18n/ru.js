@@ -648,6 +648,7 @@
     app_offline_title: "Нет соединения",
     app_offline_text: "Проверьте подключение к интернету и попробуйте снова.",
     app_retry: "Повторить",
+    app_back: "Назад",
     price_drop_badge: "Цена снижена",
     // Onboarding last screen: list one item to unlock the first gift claim
     ob_unlock_step: "Последний шаг",

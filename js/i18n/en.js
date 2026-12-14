@@ -664,6 +664,7 @@
     app_offline_title: "No connection",
     app_offline_text: "Check your internet connection and try again.",
     app_retry: "Retry",
+    app_back: "Back",
     price_drop_badge: "Price drop",
     // Onboarding last screen: list one item to unlock the first gift claim
     ob_unlock_step: "One last thing",

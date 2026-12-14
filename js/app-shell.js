@@ -3,7 +3,8 @@
    The site is loaded as-is by the iOS / Android app. This file makes it
    feel like an app instead of a website in a frame:
      · bottom tab bar — Home · Market · Drop · Gifts · My Swaps
-       (hidden on full-screen tasks: product, chat, publish, sign-in)
+       (hidden on full-screen tasks: product, chat, publish, sign-in — those
+       get a back button in the header instead)
      · no cookie banner (nothing to consent to in the app), no duplicate
        "Drop an Item" button in the header
      · notch / home-indicator safe areas, status bar style (viewport-fit is
@@ -119,6 +120,9 @@
     '.swp-tab-big{width:52px;height:52px;border-radius:26px;background:#09B1BA;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-top:-28px;box-shadow:0 8px 18px rgba(9,177,186,.35);border:4px solid #fff;line-height:1}' +
     '.swp-tab-badge{position:absolute;top:-4px;inset-inline-end:-8px;min-width:16px;height:16px;border-radius:8px;background:#FF4B55;color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px}' +
     '.swp-tab .swp-tab-ico{position:relative}' +
+    '.swp-back{flex:0 0 auto;width:40px;height:40px;margin-inline-end:2px;margin-inline-start:-8px;border:0;border-radius:20px;background:transparent;color:#171717;font-size:19px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.swp-back:active{background:#F3F4F6}' +
+    'html[dir="rtl"] .swp-back i{transform:scaleX(-1)}' +
     '.swp-offline{position:fixed;inset:0;z-index:9700;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;font-family:Inter,sans-serif}' +
     '.swp-offline .ico{font-size:52px;margin-bottom:14px}' +
     '.swp-offline h2{font:800 20px Poppins,Inter,sans-serif;color:#171717;margin:0 0 8px}' +
@@ -150,6 +154,27 @@
         ico + '<span data-i18n="' + tb.i18n + '">' + tr(tb.i18n, tb.label) + '</span></a>';
     }).join('');
     document.body.appendChild(bar);
+  }
+
+  // ── Back button on full-screen pages (no tab bar there) ──
+  // The webview has no browser chrome and no swipe-back: without this, a
+  // member on a listing, a chat or the publish form has no way back.
+  function renderBack() {
+    if (showTabs || document.querySelector('.swp-back')) return;
+    var host = document.querySelector('.navbar-inner') || document.querySelector('.navbar .container') || document.querySelector('.navbar');
+    if (!host) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'swp-back';
+    btn.setAttribute('aria-label', tr('app_back', 'Back'));
+    btn.innerHTML = '<i class="fas fa-chevron-left" aria-hidden="true"></i>';
+    btn.addEventListener('click', function () {
+      var sameSite = false;
+      try { sameSite = !!document.referrer && new URL(document.referrer).host.replace(/^www\./, '') === location.host.replace(/^www\./, ''); } catch (e) {}
+      if (sameSite && history.length > 1) history.back();
+      else location.href = (page === 'product.html') ? P + 'catalogue.html' : HOME;
+    });
+    host.insertBefore(btn, host.firstChild);
   }
 
   // ── Offline screen ──
@@ -229,6 +254,7 @@
 
   function init() {
     renderTabs();
+    renderBack();
     if (!navigator.onLine) showOffline();
     wireNative();
     renderDebug();

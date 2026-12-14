@@ -674,6 +674,7 @@
     app_offline_title: "لا يوجد اتصال",
     app_offline_text: "تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
     app_retry: "إعادة المحاولة",
+    app_back: "رجوع",
     price_drop_badge: "انخفاض السعر",
     // Onboarding last screen: list one item to unlock the first gift claim
     ob_unlock_step: "خطوة أخيرة",

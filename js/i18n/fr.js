@@ -674,6 +674,7 @@
     app_offline_title: "Pas de connexion",
     app_offline_text: "Vérifiez votre connexion internet et réessayez.",
     app_retry: "Réessayer",
+    app_back: "Retour",
     price_drop_badge: "Prix en baisse",
     // Onboarding last screen: list one item to unlock the first gift claim
     ob_unlock_step: "Une dernière chose",
