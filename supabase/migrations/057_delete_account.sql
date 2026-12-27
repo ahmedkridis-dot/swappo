@@ -103,6 +103,8 @@ begin
        or n.payload->>'conversation_id' = any (v_convs::text[])
        or n.payload->>'item_id'         = any (v_items::text[])
        or n.payload->>'seller_id'       = p_uid::text
+       or n.payload->>'claimer_id'      = p_uid::text
+       or n.payload->>'proposer_id'     = p_uid::text
        or n.payload->>'cancelled_by'    = p_uid::text);
 
   insert into public.notifications (user_id, kind, type, title, message, url, payload)
