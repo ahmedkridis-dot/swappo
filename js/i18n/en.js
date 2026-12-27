@@ -160,6 +160,9 @@
     items_listed: "Items Listed",
     swaps_completed: "Swaps Done",
     ready_to_swap: "Ready to swap?",
+    home_search_empty: "No items found",
+    store_ios_soon: "Coming soon on the App Store! 🍎",
+    store_android_soon: "Coming soon on Google Play! 🤖",
     create_account: "Create my account",
     items: "items",
 
