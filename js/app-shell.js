@@ -123,6 +123,9 @@
   // ── Viewport: let the page extend under the notch, we pad it ourselves ──
   var vp = document.querySelector('meta[name="viewport"]');
   if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+  // Android: something wider than the screen would otherwise enlarge the whole
+  // layout, and what is fixed at the bottom would leave the screen.
+  if (vp && !/minimum-scale/.test(vp.content)) vp.content += ', minimum-scale=1';
 
   // ── Styles (only under html.swp-app — nothing leaks to the web) ──
   // Android draws under the system bars too; its older WebViews answer 0 to
