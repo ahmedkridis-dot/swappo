@@ -132,7 +132,11 @@ jobs:
             run_max 120 xcrun simctl install "$UDID" "$APP" || true
             run_max 90 xcrun simctl launch "$UDID" "$BUNDLE_ID" || true
             sleep "${3:-12}"
-            run_max 60 xcrun simctl io "$UDID" screenshot "shots/$name.png" 2>/dev/null || true
+            # The capture itself can stall while the simulator is still busy: try again.
+            for try in 1 2 3; do
+              run_max 60 xcrun simctl io "$UDID" screenshot "shots/$name.png" 2>/dev/null || true
+              [ -s "shots/$name.png" ] && break; sleep 10
+            done
             echo "$name  $url  $(date -u +%H:%M:%S)" | tee -a shots/pages.txt
           }
           # The first launches after a boot are slow: warm up on a page nobody looks at.
