@@ -1,0 +1,140 @@
+# Builds the Android app (Capacitor wrapper): an installable test APK and the
+# bundle (.aab) Google Play asks for, then opens it in an emulator and takes
+# screenshots.
+# The bundle is signed only when the ANDROID_* secrets exist (docs/STORES.md).
+name: Android build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - '.github/workflows/android.yml'
+      - 'android/**'
+      - 'www/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK and bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+
+      # Push notifications: Firebase's file, kept out of the public repository.
+      - name: Firebase configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          else echo "::notice::No GOOGLE_SERVICES_JSON secret: built without push notifications"; fi
+
+      - name: Upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          else echo "::notice::No ANDROID_KEYSTORE_BASE64 secret: the bundle is not signed"; fi
+
+      - run: npx cap sync android
+
+      - name: Build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon assembleDebug bundleRelease lintVitalRelease
+          ls -la app/build/outputs/apk/debug app/build/outputs/bundle/release
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk | grep -E "^package|dkVersion|uses-permission|^application-label:"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-app
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+  screenshots:
+    name: Launch, screenshot
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-app
+          path: app
+      - name: Allow the emulator to use the CPU's virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start the emulator (Android 16)
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --install "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n swappo -k "system-images;android-36;google_apis;x86_64" -d pixel_7
+          nohup "$ANDROID_HOME/emulator/emulator" -avd swappo -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
+          timeout 420 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done'
+      - name: Screenshots
+        run: |
+          export PATH="$PATH:$ANDROID_HOME/platform-tools"
+          mkdir -p shots
+          adb install -r -g app/apk/debug/app-debug.apk
+          adb shell settings put global window_animation_scale 0
+          adb logcat -c
+          snap() { sleep "$2"; adb exec-out screencap -p > "shots/$1.png"; }
+          adb shell am start -W -n ae.swappo.app/.MainActivity; snap 01-home 45
+          adb shell pidof ae.swappo.app
+          W=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); X=${W%x*}; Y=${W#*x}
+          tab() { adb shell input tap $((X * $1 / 10)) $((Y * 945 / 1000)); }
+          tab 3; snap 02-market 15
+          tab 7; snap 03-gifts 15
+          tab 9; snap 04-login 12
+          adb shell input keyevent KEYCODE_BACK; snap 05-after-back 8
+          adb shell am force-stop ae.swappo.app
+          adb shell svc wifi disable; adb shell svc data disable; sleep 4
+          adb shell am start -W -n ae.swappo.app/.MainActivity; snap 06-no-network 15
+          adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|Capacitor/Console.*(rror)" | tail -40 | tee shots/log.txt
+          ! grep -q "FATAL EXCEPTION" shots/log.txt
+      - name: Preview in the log
+        if: always()
+        run: |
+          for f in shots/*.png; do
+            python3 -c 'import PIL' 2>/dev/null || pip install -q pillow --break-system-packages
+            python3 -c 'import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert("RGB");i.thumbnail((900,900));i.save("/tmp/p.jpg",quality=45)' "$f" || continue
+            echo "PREVIEW $(basename "$f" .png) $(base64 -w0 /tmp/p.jpg)"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-screenshots
+          path: shots/
+          retention-days: 30

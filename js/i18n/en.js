@@ -1934,7 +1934,32 @@
     action_sort: "Sort",
     action_add_photo: "Add photo",
     action_search: "Search",
-    action_edit: "Edit"
+    action_edit: "Edit",
+
+    // Report, block, QR scanner (js/safety.js, js/qr-scan.js)
+    safety_report_title: "Why are you reporting this?",
+    safety_reason_fake: "Fake listing or profile",
+    safety_reason_scam: "Scam or fraud",
+    safety_reason_inappropriate: "Offensive or inappropriate content",
+    safety_reason_harassment: "Harassment or threats",
+    safety_reason_counterfeit: "Counterfeit",
+    safety_reason_banned: "Forbidden item",
+    safety_reason_other: "Other",
+    safety_details_ph: "Add details (optional)",
+    safety_also_block: "Also block this member",
+    safety_send: "Send report",
+    safety_report_sent: "Thank you. Our team will review your report.",
+    safety_error: "It did not work. Try again, or write to contact@swappo.ae.",
+    safety_block_title: "Block this member?",
+    safety_block_text: "You will no longer see their listings. Neither of you can send the other an offer or a message, and pending offers between you are cancelled. You can undo this in Settings.",
+    safety_blocked: "Member blocked. You will no longer see their listings, and they can no longer contact you.",
+    safety_unblock: "Unblock",
+    safety_unblocked: "Member unblocked.",
+    safety_blocked_title: "Blocked members",
+    scan_btn: "Scan their QR code",
+    scan_hint: "Point the camera at the other member's QR code",
+    scan_no_camera: "The camera is not available. Allow it for Swappo in your phone settings, then try again.",
+    gift_month_used_app: "Your next free claim opens next month."
 
   };
   if (typeof window.__SWAPPO_I18N_REGISTER__ === 'function') {

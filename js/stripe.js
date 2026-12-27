@@ -131,7 +131,7 @@
             '<span style="display:block;font-size:12px;opacity:0.9;margin-top:4px;">' + _payT('pay_gift_boost_left', '{n} free boost(s) from your gifts').replace('{n}', opts.gift.available) + '</span>' +
           '</button>' + proRows;
         if (!(opts.pro && opts.pro.is_pro && (opts.pro.remaining || 0) > 0)) {
-          proRows += '<div style="font-size:12px;color:var(--text-muted,#999);text-align:center;margin:6px 0 10px;">' + _payT('pay_pro_boost_or_buy', 'Or buy a longer boost:') + '</div>';
+          if (!_inApp()) proRows += '<div style="font-size:12px;color:var(--text-muted,#999);text-align:center;margin:6px 0 10px;">' + _payT('pay_pro_boost_or_buy', 'Or buy a longer boost:') + '</div>';
         }
       }
       var overlay = document.createElement('div');
@@ -140,7 +140,7 @@
       // paid tiers that are LONGER than it (7 days); once the monthly Pro
       // boosts are used up, every tier comes back.
       var proLeft = giftLeft || !!(opts.pro && opts.pro.is_pro && (opts.pro.remaining || 0) > 0);
-      var tierKeys = Object.keys(tiers).filter(function (key) { return !proLeft || (tiers[key].duration || 0) > 3; });
+      var tierKeys = _inApp() ? [] : Object.keys(tiers).filter(function (key) { return !proLeft || (tiers[key].duration || 0) > 3; });
       var rows = proRows + tierKeys.map(function (key) {
         var tcfg = tiers[key];
         return '<button type="button" data-tier="' + key + '" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;margin-bottom:10px;border:1px solid var(--border,#EBEBEB);border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;text-align:left;">' +
@@ -172,6 +172,13 @@
     return !!(window.FEATURES && window.FEATURES.PAYMENTS === true);
   }
 
+  // ── Inside the iOS / Android app nothing is sold ───────────
+  // Apple 3.1.1 / 3.1.3(g) and Google Play's payments policy only accept their
+  // own billing for Pro and for boosts, and forbid pointing to the website's
+  // checkout. Included boosts (earned by giving, or from an existing Pro plan)
+  // stay usable. js/app-shell.js hides the prices and the upgrade buttons.
+  function _inApp() { return document.documentElement.classList.contains('swp-app'); }
+
   function _comingSoon() {
     _toast(_payT('pay_coming_soon_toast', 'Swappo Pro and boosts are coming soon — payments are being finalised.'), 'info');
     return false;
@@ -181,7 +188,7 @@
   // payments are off; data-pay-soon-note elements are un-hidden. Works for
   // static markup AND modals injected later (MutationObserver below).
   function _decorate(root) {
-    if (_paymentsEnabled()) return;
+    if (_paymentsEnabled() || _inApp()) return;
     var scope = root && root.querySelectorAll ? root : document;
     var label = _payT('pay_cta_soon', 'Coming soon 🔒');
     scope.querySelectorAll('[data-pay-cta]:not([data-pay-decorated])').forEach(function (el) {
@@ -205,7 +212,7 @@
   }
 
   function _observe() {
-    if (_paymentsEnabled() || !window.MutationObserver) return;
+    if (_paymentsEnabled() || _inApp() || !window.MutationObserver) return;
     var mo = new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var added = muts[i].addedNodes;
@@ -288,6 +295,7 @@
   var SwappoPayment = {
 
     subscribePro: async function (interval) {
+      if (_inApp()) return false;
       if (!_paymentsEnabled()) return _comingSoon();
       var user = await _requireUser();
       if (!user) return false;
@@ -319,12 +327,14 @@
           tier = choice;
         }
       }
+      if (_inApp()) return false;
       if (!tier) tier = await _pickBoostTier();
       if (!tier) return false;
       return _checkout({ kind: 'boost', item_id: itemId, tier: tier });
     },
 
     manageSubscription: async function () {
+      if (_inApp()) return false;
       if (!_paymentsEnabled()) return _comingSoon();
       var user = await _requireUser();
       if (!user) return false;
@@ -373,6 +383,12 @@
     }
   };
 
+  // Is there a boost to use without paying? (the app shows the Boost button only then)
+  SwappoPayment.freeBoostLeft = async function () {
+    if (!_ready()) return false;
+    var r = await Promise.all([_proBoostStatus(), _giftBoostStatus()]);
+    return !!((r[0] && r[0].is_pro && r[0].remaining > 0) || (r[1] && r[1].available > 0));
+  };
   SwappoPayment.enabled = _paymentsEnabled;
   SwappoPayment.comingSoon = _comingSoon;
   window.SwappoPayment = SwappoPayment;

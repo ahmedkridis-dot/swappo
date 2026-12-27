@@ -344,6 +344,17 @@ const SwappoAuth = {
 
   /** Sign out: clears Supabase session + the mirror. */
   signOut: async function () {
+    // In the app: this phone must stop receiving the member's notifications.
+    try {
+      var pushToken = localStorage.getItem('swp_push_token');
+      if (db && pushToken) {
+        await Promise.race([
+          db.rpc('unregister_push_token', { p_token: pushToken }),
+          new Promise(function (r) { setTimeout(r, 3000); })
+        ]);
+        localStorage.removeItem('swp_push_token');
+      }
+    } catch (e) {}
     try { if (db) await db.auth.signOut(); } catch (e) {}
     _clearMirror();
     return { success: true };

@@ -23,6 +23,9 @@
     console.warn('[push] PushNotifications plugin not registered — install @capacitor/push-notifications and rebuild.');
     return;
   }
+  // An Android build without google-services.json crashes on register():
+  // MainActivity says whether Firebase is there.
+  if (window.Swappo.platform === 'android' && !(window.SwappoAndroid && window.SwappoAndroid.hasPush())) return;
 
   // ---- Token persistence -----------------------------------------------
   async function _persistToken(tokenValue) {
@@ -40,14 +43,13 @@
     }
     if (!fastUser || !fastUser.id) return;
     try {
-      await window.db.from('push_tokens').upsert({
-        user_id: fastUser.id,
-        token: tokenValue,
-        platform: window.Swappo.platform,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id,token' });
+      // Moves the device to this member if someone else used it before (migration 059).
+      var res = await window.db.rpc('register_push_token', { p_token: tokenValue, p_platform: window.Swappo.platform });
+      if (res.error) throw res.error;
+      // Read by SwappoAuth.signOut() to detach the device.
+      localStorage.setItem('swp_push_token', tokenValue);
     } catch (err) {
-      console.warn('[push.persist] supabase upsert failed:', err && err.message);
+      console.warn('[push.persist] failed:', err && err.message);
     }
   }
 
@@ -56,6 +58,8 @@
   // expects to land on when they tap the system notification.
   function _routeForPayload(data) {
     data = data || {};
+    // The notification carries the same link as the bell (site pages only).
+    if (/^\/pages\/[\w-]+\.html/.test(data.url || '')) return data.url;
     var convId = data.conversation_id || '';
     switch (data.type) {
       case 'new_message':
@@ -105,6 +109,12 @@
   }
 
   async function init() {
+    if (window.Swappo.platform === 'android' && PushNotifications.createChannel) {
+      PushNotifications.createChannel({ id: 'swappo', name: 'Swappo', importance: 4, visibility: 0 }).catch(function () {});
+    }
+    // The app is open: clear the banners and the number on the icon.
+    PushNotifications.removeAllDeliveredNotifications().catch(function () {});
+
     PushNotifications.addListener('registration', function (token) {
       _persistToken(token && token.value);
     });

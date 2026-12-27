@@ -100,6 +100,7 @@
   <script src="../js/i18n.js" defer></script>
   <script src="../js/app-shell.js" defer></script>
   <script src="../js/toast.js" defer></script>
+  <script src="../js/safety.js" defer></script>
   <script src="../js/a11y-helpers.js" defer></script>
   <script src="../js/dashboard-link.js" defer></script>
   <script src="../js/notifications-bell.js" defer></script>
@@ -195,36 +196,8 @@
           : '<div class="pp-empty">No badges yet.</div>';
       }
 
-      document.getElementById('report-btn').addEventListener('click', async function () {
-        if (!window.db) return Toast.error('Service unavailable.');
-        const reason = prompt('Why are you reporting this profile?');
-        if (!reason) return;
-        try {
-          const u = await window.db.auth.getUser();
-          const rid = u && u.data && u.data.user ? u.data.user.id : null;
-          if (!rid) return Toast.error('Please sign in first.');
-          const res = await window.db.from('reports').insert({
-            reporter_id: rid, target_user: userId, reason: reason.slice(0, 50), details: reason
-          });
-          if (res.error) throw res.error;
-          Toast.success('Report sent — our team will review it.');
-        } catch (err) {
-          console.error('[pp.report]', err);
-          Toast.error(err.message || 'Failed to send report.');
-        }
-      });
-
-      document.getElementById('block-btn').addEventListener('click', function () {
-        // Local-only block for now. A future sprint wires this to a blocks table.
-        try {
-          const raw = JSON.parse(localStorage.getItem('swappo_blocked') || '[]');
-          if (raw.indexOf(userId) === -1) raw.push(userId);
-          localStorage.setItem('swappo_blocked', JSON.stringify(raw));
-          Toast.success('Blocked. You will not see their items in your feed.');
-        } catch (e) {
-          Toast.error('Failed to block.');
-        }
-      });
+      document.getElementById('report-btn').addEventListener('click', function () { SwappoSafety.report({ userId: userId }); });
+      document.getElementById('block-btn').addEventListener('click', function () { SwappoSafety.block(userId); });
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', load);

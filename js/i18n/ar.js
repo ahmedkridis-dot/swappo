@@ -1914,7 +1914,32 @@
     action_sort: "فرز",
     action_add_photo: "إضافة صورة",
     action_search: "بحث",
-    action_edit: "تعديل"
+    action_edit: "تعديل",
+
+    // Report, block, QR scanner (js/safety.js, js/qr-scan.js)
+    safety_report_title: "لماذا تبلّغ عن هذا؟",
+    safety_reason_fake: "إعلان أو حساب مزيّف",
+    safety_reason_scam: "احتيال أو نصب",
+    safety_reason_inappropriate: "محتوى مسيء أو غير لائق",
+    safety_reason_harassment: "مضايقة أو تهديد",
+    safety_reason_counterfeit: "منتج مقلّد",
+    safety_reason_banned: "منتج ممنوع",
+    safety_reason_other: "سبب آخر",
+    safety_details_ph: "أضف تفاصيل (اختياري)",
+    safety_also_block: "حظر هذا العضو أيضًا",
+    safety_send: "إرسال البلاغ",
+    safety_report_sent: "شكرًا لك. سيراجع فريقنا بلاغك.",
+    safety_error: "لم تنجح العملية. حاول مرة أخرى أو راسلنا على contact@swappo.ae.",
+    safety_block_title: "حظر هذا العضو؟",
+    safety_block_text: "لن ترى إعلاناته بعد الآن. لن يتمكن أي منكما من إرسال عرض أو رسالة إلى الآخر، وتُلغى العروض المعلّقة بينكما. يمكنك التراجع من الإعدادات.",
+    safety_blocked: "تم حظر العضو. لن ترى إعلاناته ولن يتمكن من التواصل معك.",
+    safety_unblock: "إلغاء الحظر",
+    safety_unblocked: "تم إلغاء حظر العضو.",
+    safety_blocked_title: "الأعضاء المحظورون",
+    scan_btn: "امسح رمز QR الخاص به",
+    scan_hint: "وجّه الكاميرا نحو رمز QR لدى العضو الآخر",
+    scan_no_camera: "الكاميرا غير متاحة. اسمح بها لتطبيق Swappo من إعدادات الهاتف ثم حاول مجددًا.",
+    gift_month_used_app: "يمكنك طلب هديتك المجانية التالية الشهر القادم."
 
   };
   if (typeof window.__SWAPPO_I18N_REGISTER__ === 'function') {

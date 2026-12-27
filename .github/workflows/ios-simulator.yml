@@ -14,19 +14,26 @@ on:
       - 'ios/**'
       - 'capacitor.config.json'
       - 'package.json'
+  pull_request:
+    paths:
+      - '.github/workflows/ios-simulator.yml'
+      - 'ios/**'
+      - 'www/**'
+      - 'capacitor.config.json'
+      - 'package.json'
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-simulator
+  group: ios-simulator-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: Build, launch, screenshot
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       BUNDLE_ID: ae.swappo.app
     steps:
@@ -34,7 +41,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -57,7 +64,7 @@ jobs:
           want = "iOS-" + os.environ["SDKV"].replace(".", "-")
           devs = json.load(sys.stdin)["devices"]
           cands = [(rt, d) for rt, lst in devs.items() if "iOS" in rt for d in lst
-                   if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]]
+                   if d["name"].startswith("iPhone") and "Pro Max" in d["name"]]   # 6.9": the size the App Store asks for
           ver = lambda rt: [int(x) for x in rt.split("iOS-")[-1].split("-")]
           # the runtime of the selected Xcode first (a newer one can take forever to boot), else the newest
           cands.sort(key=lambda t: (t[0].endswith(want), ver(t[0])))
@@ -108,11 +115,14 @@ jobs:
           run_max 120 xcrun simctl install "$UDID" "$APP"
           run_max 30 xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID" || true
 
+      # The app shows the live site; here it shows the site of this commit,
+      # served by the Mac itself, so a change is seen before it goes online.
       - name: Launch on each page and take a screenshot
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: |
-          set -x
           run_max() { secs=$1; shift; ( "$@" ) & p=$!; ( sleep "$secs"; kill $p 2>/dev/null ) & w=$!; wait $p; rc=$?; kill $w 2>/dev/null || true; return $rc; }
+          python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$APP/Info.plist"
           KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" js/supabase.js | head -1)
           ITEM=$(curl -s --max-time 15 "https://cbhdjqionkvqiflmqchu.supabase.co/rest/v1/items?status=eq.available&is_giveaway=eq.false&select=id&order=views_count.desc&limit=1" -H "apikey: $KEY" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])' || echo "")
           shot() {
@@ -120,19 +130,45 @@ jobs:
             python3 -c 'import json,sys; p=sys.argv[1]; c=json.load(open(p)); c["server"]["url"]=sys.argv[2]; json.dump(c,open(p,"w"))' "$APP/capacitor.config.json" "$url"
             run_max 20 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
             run_max 120 xcrun simctl install "$UDID" "$APP" || true
-            run_max 60 xcrun simctl launch "$UDID" "$BUNDLE_ID" || true
-            sleep "${3:-16}"
-            run_max 60 xcrun simctl io "$UDID" screenshot "shots/$name.png" || true
-            echo "$name  $url  $(date -u +%H:%M:%S)" >> shots/pages.txt
+            run_max 90 xcrun simctl launch "$UDID" "$BUNDLE_ID" || true
+            sleep "${3:-12}"
+            run_max 60 xcrun simctl io "$UDID" screenshot "shots/$name.png" 2>/dev/null || true
+            echo "$name  $url  $(date -u +%H:%M:%S)" | tee -a shots/pages.txt
           }
-          shot 01-home-debug   "https://www.swappo.ae/?appdebug=1" 25
-          shot 02-home         "https://www.swappo.ae/"
-          shot 03-market       "https://www.swappo.ae/pages/catalogue.html"
-          shot 04-gifts        "https://www.swappo.ae/pages/giveaway.html"
-          shot 05-product      "https://www.swappo.ae/pages/product.html?id=$ITEM"
-          shot 06-login        "https://www.swappo.ae/pages/login.html"
-          shot 07-apex-debug   "https://swappo.ae/?appdebug=1"
-          ( run_max 90 xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate 'process == "App"' 2>/dev/null | grep -E "⚡️|Capacitor|WebView|error|Error" | tail -80 > shots/app-log.txt ) || true
+          # The first launches after a boot are slow: warm up on a page nobody looks at.
+          shot 00-warmup       "http://localhost:8080/" 60
+          shot 01-home-debug   "http://localhost:8080/?appdebug=1" 20
+          shot 02-home         "http://localhost:8080/"
+          shot 03-market       "http://localhost:8080/pages/catalogue.html"
+          shot 04-gifts        "http://localhost:8080/pages/giveaway.html"
+          shot 05-product      "http://localhost:8080/pages/product.html?id=$ITEM"
+          shot 06-login        "http://localhost:8080/pages/login.html"
+          shot 07-live-site    "https://www.swappo.ae/"
+          shot 08-no-network   "https://offline.invalid/"
+          rm -f shots/00-warmup.png
+          test "$(ls shots/*.png | wc -l)" -ge 8
+
+      # Small copies in the log, readable without downloading the artifact.
+      - name: Preview in the log
+        if: always()
+        run: |
+          for f in shots/*.png; do
+            sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out /tmp/p.jpg > /dev/null 2>&1 || continue
+            echo "PREVIEW $(basename "$f" .png) $(base64 < /tmp/p.jpg | tr -d '\n')"
+          done
+
+      # What a store build needs beyond the simulator: Release, for a real
+      # device, compiled but not signed.
+      - name: Release build for a device (no signing)
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build-release \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|BUILD SUCCEEDED|BUILD FAILED" || true
+          grep -q "BUILD SUCCEEDED" build.log
+          A=$(find build-release/Build/Products -maxdepth 2 -name "App.app" | head -1)
+          test -f "$A/PrivacyInfo.xcprivacy"
+          plutil -p "$A/Info.plist" | grep -E "MinimumOSVersion|DTSDKName|DTXcode\"|CFBundleShortVersionString|UIDeviceFamily|SceneDelegate"
 
       - name: Keep the build log on failure
         if: failure()

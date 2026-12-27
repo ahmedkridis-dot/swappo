@@ -86,6 +86,25 @@
   var FULLSCREEN = ['product.html', 'chat.html', 'publier.html', 'login.html', 'onboarding.html', 'confirm.html', 'reset-password.html'];
   var showTabs = FULLSCREEN.indexOf(page) === -1;
 
+  // The pricing page only exists on the website.
+  if (page === 'pricing.html') { location.replace(HOME); return; }
+
+  // A link to another Swappo page stays in the app: target="_blank" and
+  // window.open() would leave for the phone's browser, where the member is
+  // not signed in.
+  function sameSite(url) {
+    try { return new URL(url, location.href).host.replace(/^www\./, '') === location.host.replace(/^www\./, ''); } catch (e) { return false; }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[target="_blank"][href]');
+    if (a && sameSite(a.href)) { e.preventDefault(); location.href = a.href; }
+  });
+  var openOutside = window.open;
+  window.open = function (url) {
+    if (url && sameSite(url)) { location.href = url; return window; }
+    return openOutside.apply(window, arguments);
+  };
+
   function tr(key, fallback) {
     if (typeof window.t !== 'function') return fallback;
     var v = window.t(key);
@@ -106,13 +125,22 @@
   if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
 
   // ── Styles (only under html.swp-app — nothing leaks to the web) ──
+  // Android draws under the system bars too; its older WebViews answer 0 to
+  // env(), so Capacitor provides the --safe-area-inset-* variables.
   var css =
     'html.swp-app .cookie-banner{display:none!important}' +
     'html.swp-app .navbar-actions .btn-primary{display:none!important}' +
-    'html.swp-native .navbar{padding-top:env(safe-area-inset-top)}' +
-    'html.swp-native .mobile-menu{padding-top:env(safe-area-inset-top)}' +
-    'html.swp-app.swp-tabs body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}' +
-    '.swp-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1150;background:#fff;border-top:1px solid #EBEBEB;display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px calc(6px + env(safe-area-inset-bottom));font-family:Inter,sans-serif;box-shadow:0 -4px 16px rgba(0,0,0,.04)}' +
+    // Store rules: no price, no upgrade button, no link to the website's
+    // checkout inside the app (see _inApp in js/stripe.js).
+    'html.swp-app a[href*="pricing.html"]:not(#stat-plan-card),html.swp-app .pricing-section,html.swp-app .cta-download,' +
+    'html.swp-app [data-pay-cta]:not([data-pay-cta="boost"]),html.swp-app #sidebar-manage-btn,html.swp-app #sidebar-renewal,html.swp-app #dpProBanner,' +
+    'html.swp-app [data-i18n="support_q_billing"],html.swp-app [data-i18n="support_a_billing"],html.swp-app [data-i18n-html="gift_rules_item1"],' +
+    'html.swp-app:not(.swp-free-boost) [data-pay-cta="boost"],html.swp-app:not(.swp-free-boost) [onclick*="showBoostPicker"],html.swp-app:not(.swp-pro) #insights-btn{display:none!important}' +
+    'html.swp-app #stat-plan-card{pointer-events:none}' +
+    'html.swp-native .navbar{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top))}' +
+    'html.swp-native .mobile-menu{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top))}' +
+    'html.swp-app.swp-tabs body{padding-bottom:calc(66px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}' +
+    '.swp-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1150;background:#fff;border-top:1px solid #EBEBEB;display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));font-family:Inter,sans-serif;box-shadow:0 -4px 16px rgba(0,0,0,.04)}' +
     '.swp-tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:10.5px;font-weight:600;color:#9CA3AF;text-decoration:none;-webkit-tap-highlight-color:transparent;min-width:0}' +
     '.swp-tab i{font-size:20px;line-height:1}' +
     '.swp-tab.on{color:#09B1BA}' +
@@ -252,7 +280,21 @@
     document.body.appendChild(box);
   }
 
+  // The Boost button only shows to someone who has a boost to use for free.
+  function checkFreeBoost(tries) {
+    if (!signedIn()) return;
+    var pay = window.SwappoPayment;
+    if (!pay || !pay.freeBoostLeft || !(window.SwappoAuth && SwappoAuth.isReady && SwappoAuth.isReady())) {
+      if (tries > 0 && document.querySelector('script[src*="stripe.js"]')) setTimeout(checkFreeBoost, 250, tries - 1);
+      return;
+    }
+    pay.freeBoostLeft().then(function (yes) { html.classList.toggle('swp-free-boost', yes); }, function () {});
+  }
+
+  document.addEventListener('swappo:pro-status', function (e) { html.classList.toggle('swp-pro', !!(e.detail && e.detail.pro)); });
+
   function init() {
+    checkFreeBoost(40);
     renderTabs();
     renderBack();
     if (!navigator.onLine) showOffline();

@@ -1911,7 +1911,32 @@
     action_sort: "Trier",
     action_add_photo: "Ajouter une photo",
     action_search: "Rechercher",
-    action_edit: "Modifier"
+    action_edit: "Modifier",
+
+    // Report, block, QR scanner (js/safety.js, js/qr-scan.js)
+    safety_report_title: "Pourquoi signalez-vous ceci ?",
+    safety_reason_fake: "Fausse annonce ou faux profil",
+    safety_reason_scam: "Arnaque ou fraude",
+    safety_reason_inappropriate: "Contenu choquant ou inapproprié",
+    safety_reason_harassment: "Harcèlement ou menaces",
+    safety_reason_counterfeit: "Contrefaçon",
+    safety_reason_banned: "Article interdit",
+    safety_reason_other: "Autre",
+    safety_details_ph: "Ajouter des détails (facultatif)",
+    safety_also_block: "Bloquer aussi ce membre",
+    safety_send: "Envoyer le signalement",
+    safety_report_sent: "Merci. Notre équipe va examiner votre signalement.",
+    safety_error: "Cela n'a pas fonctionné. Réessayez ou écrivez à contact@swappo.ae.",
+    safety_block_title: "Bloquer ce membre ?",
+    safety_block_text: "Vous ne verrez plus ses annonces. Aucun de vous ne pourra envoyer d'offre ou de message à l'autre, et les offres en attente entre vous sont annulées. Vous pouvez revenir en arrière dans les paramètres.",
+    safety_blocked: "Membre bloqué. Vous ne verrez plus ses annonces et il ne peut plus vous contacter.",
+    safety_unblock: "Débloquer",
+    safety_unblocked: "Membre débloqué.",
+    safety_blocked_title: "Membres bloqués",
+    scan_btn: "Scanner son QR code",
+    scan_hint: "Visez le QR code de l'autre membre",
+    scan_no_camera: "L'appareil photo n'est pas disponible. Autorisez-le pour Swappo dans les réglages du téléphone, puis réessayez.",
+    gift_month_used_app: "Votre prochaine demande gratuite sera disponible le mois prochain."
 
   };
   if (typeof window.__SWAPPO_I18N_REGISTER__ === 'function') {
