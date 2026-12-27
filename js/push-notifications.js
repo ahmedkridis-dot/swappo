@@ -43,7 +43,7 @@
     }
     if (!fastUser || !fastUser.id) return;
     try {
-      // Moves the device to this member if someone else used it before (migration 059).
+      // Moves the device to this member if someone else used it before (migration 060).
       var res = await window.db.rpc('register_push_token', { p_token: tokenValue, p_platform: window.Swappo.platform });
       if (res.error) throw res.error;
       // Read by SwappoAuth.signOut() to detach the device.

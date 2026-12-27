@@ -2,7 +2,7 @@
    Swappo — report & block
    One modal for "Report" (listing or member) and one for "Block", saved in
    Supabase: table reports, functions block_user / unblock_user /
-   my_blocked_members (migration 058). Required by App Store guideline 1.2.
+   my_blocked_members (migration 059). Required by App Store guideline 1.2.
 
    window.SwappoSafety
      .report({ itemId, userId })    itemId → the listing is reported and userId

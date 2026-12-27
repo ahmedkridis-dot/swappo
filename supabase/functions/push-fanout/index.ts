@@ -2,7 +2,7 @@
 //  Supabase Edge Function — push-fanout
 //  Sends one notification to every phone of its recipient:
 //  iPhone through Apple (APNs), Android through Firebase (FCM v1).
-//  Called by the notifications INSERT trigger (migration 059), like
+//  Called by the notifications INSERT trigger (migration 060), like
 //  send-swap-email. A platform whose secrets are missing is skipped.
 //
 //  Secrets (supabase secrets set …):

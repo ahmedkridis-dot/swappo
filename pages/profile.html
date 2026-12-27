@@ -1759,7 +1759,7 @@
                             <div class="settings-section">
                                 <h3 style="color:#DC2626;"><i class="fas fa-trash"></i> <span data-i18n="settings_delete_account">Delete my account</span></h3>
                                 <p style="font-size:13px;color:var(--text-muted);max-width:520px;line-height:1.5;margin:0 0 12px;" data-i18n="settings_delete_warning">
-                                    This action is irreversible. Your items, offers and chats will be removed from public view.
+                                    This is immediate and permanent. Your profile, listings, photos, offers, chats and ratings are erased, open deals are cancelled and Pro stops without refund. Only payment records are kept, for 5 years, as required by law.
                                 </p>
                                 <button id="delete-account-btn" type="button" class="account-btn danger">
                                     <i class="fas fa-trash"></i> <span data-i18n="settings_delete_account">Delete my account</span>
@@ -3481,7 +3481,7 @@
               var btn = document.getElementById('delete-account-btn');
               if (!btn) return;
               btn.addEventListener('click', function () {
-                var warnMsg = (typeof t === 'function') ? t('settings_delete_warning') : 'This action is irreversible. Your items, offers and chats will be removed from public view.';
+                var warnMsg = (typeof t === 'function') ? t('settings_delete_warning') : 'This is immediate and permanent. Your profile, listings, photos, offers, chats and ratings are erased, open deals are cancelled and Pro stops without refund. Only payment records are kept, for 5 years, as required by law.';
                 var promptMsg = (typeof t === 'function') ? t('settings_delete_type_confirm') : 'Type "DELETE" to confirm.';
                 var overlay = document.createElement('div');
                 overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;';
@@ -3519,21 +3519,17 @@
                   if (!window.db) return Toast.error('Service unavailable.');
                   confirmBtn.disabled = true;
                   try {
-                    var u = await window.db.auth.getUser();
-                    var uid = u && u.data && u.data.user ? u.data.user.id : null;
-                    if (!uid) throw new Error('Not authenticated.');
-                    var res = await window.db.from('users').update({
-                      is_deleted: true,
-                      deleted_at: new Date().toISOString()
-                    }).eq('id', uid);
-                    if (res.error) throw res.error;
-                    try { await window.db.auth.signOut(); } catch (e) {}
+                    // Edge Function: cancels Pro, erases the data and photos, removes the sign-in.
+                    var res = await window.db.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+                    if (res.error || !res.data || !res.data.success) throw (res.error || new Error('delete_failed'));
+                    // The session no longer exists on the server: only forget it on this device.
+                    try { await window.db.auth.signOut({ scope: 'local' }); } catch (e) {}
                     try { localStorage.removeItem('swappo_current_user'); } catch (e) {}
                     Toast.success((typeof t === 'function') ? t('settings_delete_done') : 'Your account has been deleted.');
                     setTimeout(function () { window.location.href = '../index.html'; }, 900);
                   } catch (err) {
                     console.error('[profile.deleteAccount]', err);
-                    Toast.error(err.message || 'Failed to delete account.');
+                    Toast.error((typeof t === 'function') ? t('settings_delete_failed') : 'Your account could not be deleted. Please try again, or write to contact@swappo.ae.');
                     confirmBtn.disabled = false;
                   }
                 });

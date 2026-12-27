@@ -1,5 +1,5 @@
 -- ============================================================
--- 059_push_dispatch.sql — NOT YET APPLIED
+-- 060_push_dispatch.sql — NOT YET APPLIED
 -- Sends every bell notification to the member's phone as well.
 -- push_tokens (025) was filled by the app but nothing ever read it.
 --

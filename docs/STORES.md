@@ -6,10 +6,10 @@ Le dépôt est **public** : aucune clé, aucun mot de passe, aucun keystore, auc
 
 ## Ordre de mise en ligne
 
-1. **Base de données** (avant de fusionner le code) : appliquer `058_block_and_report.sql`, puis `059_push_dispatch.sql`. Vérifier d'abord que les tables réelles (`users`, `items`, `swaps`, `messages`, `reports`, `notifications`, `push_tokens`) correspondent à ce que ces fichiers attendent.
+1. **Base de données** (avant de fusionner le code) : appliquer `059_block_and_report.sql`, puis `060_push_dispatch.sql`. Vérifier d'abord que les tables réelles (`users`, `items`, `swaps`, `messages`, `reports`, `notifications`, `push_tokens`) correspondent à ce que ces fichiers attendent.
 2. Désigner la personne qui reçoit les signalements :
    `insert into public.moderators select id from public.users where email = '<email>';`
-3. Fusionner la PR 2 (suppression de compte), dans l'ordre donné par `docs/ACCOUNT-DELETION.md`, puis la PR 3. En cas de conflit sur `sw.js`, garder la version la plus haute.
+3. Fusionner la PR 3 (la PR 2, suppression de compte, est en ligne depuis le 27 décembre 2026).
 4. Déployer `push-fanout` : `supabase functions deploy push-fanout --no-verify-jwt`.
 5. Créer les comptes et les secrets ci-dessous, puis lancer les builds.
 

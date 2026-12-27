@@ -1,5 +1,5 @@
 -- ============================================================
--- 058_block_and_report.sql — NOT YET APPLIED
+-- 059_block_and_report.sql — NOT YET APPLIED
 -- Real member blocking and real listing reports (App Store guideline 1.2:
 -- report + block + timely answer are mandatory for user content).
 -- Until now "Block" only wrote to localStorage (and nothing read it), and
