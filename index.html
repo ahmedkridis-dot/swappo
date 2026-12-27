@@ -463,8 +463,8 @@
       <h2 data-i18n="ready_to_swap">Ready to swap?</h2>
       <p data-i18n="cta_subtitle">Download Swappo and start trading with your community today.</p>
       <div class="store-buttons">
-        <a href="#" class="store-btn" onclick="event.preventDefault();DemoNotifications.showToast('Coming soon on App Store! 🍎','info')"><i class="fab fa-apple"></i> <span>App Store</span></a>
-        <a href="#" class="store-btn" onclick="event.preventDefault();DemoNotifications.showToast('Coming soon on Google Play! 🤖','info')"><i class="fab fa-google-play"></i> <span>Google Play</span></a>
+        <a href="#" class="store-btn" onclick="event.preventDefault();Toast.show(t('store_ios_soon'),'info')"><i class="fab fa-apple"></i> <span>App Store</span></a>
+        <a href="#" class="store-btn" onclick="event.preventDefault();Toast.show(t('store_android_soon'),'info')"><i class="fab fa-google-play"></i> <span>Google Play</span></a>
       </div>
     </div>
   </section>
@@ -628,27 +628,63 @@
         input.parentElement.appendChild(dropdown);
       }
 
+      function tr(key, fallback) {
+        var v = (typeof t === 'function') ? t(key) : '';
+        return (v && v !== key) ? v : fallback;
+      }
+
       var debounce;
+      var searchSeq = 0;
       input.addEventListener('input', function() {
         clearTimeout(debounce);
-        debounce = setTimeout(function() {
+        debounce = setTimeout(async function() {
           var q = input.value.trim();
           if (q.length < 2) { dropdown.style.display = 'none'; return; }
 
-          var result = DemoItems.browse({ search: q, limit: 8 });
-          if (result.items.length === 0) {
-            dropdown.innerHTML = '<div style="padding:16px;color:var(--text-muted);text-align:center;">No items found</div>';
-          } else {
-            dropdown.innerHTML = result.items.map(function(item) {
-              var title = (item.brand + ' ' + item.model).trim();
-              var photo = (item.photos && item.photos[0]) || '';
-              var href = 'pages/product.html?id=' + item.id;
-              return '<a href="' + href + '" style="display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;color:var(--text);border-bottom:1px solid var(--border);transition:background 0.15s;" onmouseover="this.style.background=\'#f5f5f5\'" onmouseout="this.style.background=\'transparent\'">' +
-                '<img src="' + photo + '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;">' +
-                '<div><div style="font-weight:600;font-size:0.88rem;">' + title + '</div>' +
-                '<div style="font-size:0.78rem;color:var(--text-muted);">' + (item.category || '') + '</div></div></a>';
-            }).join('');
+          var seq = ++searchSeq;
+          var res = (window.SwappoItems && window.SwappoItems.browse)
+            ? await window.SwappoItems.browse({ search: q, limit: 8 })
+            : null;
+          // A slower, older query must not overwrite the current one.
+          if (seq !== searchSeq || input.value.trim() !== q) return;
+          var items = (res && res.items) || [];
+
+          dropdown.textContent = '';
+          if (!items.length) {
+            var empty = document.createElement('div');
+            empty.style.cssText = 'padding:16px;color:var(--text-muted);text-align:center;';
+            empty.textContent = tr('home_search_empty', 'No items found');
+            dropdown.appendChild(empty);
           }
+          // Listings are written by members: text goes in as text, never as HTML.
+          items.forEach(function (item) {
+            var row = document.createElement('a');
+            row.href = 'pages/product.html?id=' + encodeURIComponent(item.id);
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;color:var(--text);border-bottom:1px solid var(--border);transition:background 0.15s;';
+            row.addEventListener('mouseover', function () { row.style.background = '#f5f5f5'; });
+            row.addEventListener('mouseout', function () { row.style.background = 'transparent'; });
+
+            var photo = String((item.photos && item.photos[0]) || '');
+            if (/^https?:\/\//i.test(photo)) {
+              var img = document.createElement('img');
+              img.src = photo;
+              img.alt = '';
+              img.style.cssText = 'width:44px;height:44px;object-fit:cover;border-radius:6px;flex-shrink:0;';
+              row.appendChild(img);
+            }
+
+            var text = document.createElement('div');
+            var title = document.createElement('div');
+            title.style.cssText = 'font-weight:600;font-size:0.88rem;';
+            title.textContent = window.SwappoItems.itemTitle(item);
+            var cat = document.createElement('div');
+            cat.style.cssText = 'font-size:0.78rem;color:var(--text-muted);';
+            cat.textContent = item.category ? tr(item.category, item.category) : '';
+            text.appendChild(title);
+            text.appendChild(cat);
+            row.appendChild(text);
+            dropdown.appendChild(row);
+          });
           dropdown.style.display = 'block';
         }, 250);
       });

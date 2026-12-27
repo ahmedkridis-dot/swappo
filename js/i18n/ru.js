@@ -144,6 +144,9 @@
     items_listed: "Товаров размещено",
     swaps_completed: "Обменов выполнено",
     ready_to_swap: "Готовы к обмену?",
+    home_search_empty: "Ничего не найдено",
+    store_ios_soon: "Скоро в App Store! 🍎",
+    store_android_soon: "Скоро в Google Play! 🤖",
     create_account: "Создать аккаунт",
     items: "товаров",
 

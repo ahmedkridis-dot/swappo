@@ -170,6 +170,9 @@
     items_listed: "عناصر مدرجة",
     swaps_completed: "تبادلات مكتملة",
     ready_to_swap: "هل أنت مستعد للتبديل؟",
+    home_search_empty: "لم يتم العثور على أي منتجات",
+    store_ios_soon: "قريبًا على App Store! 🍎",
+    store_android_soon: "قريبًا على Google Play! 🤖",
     create_account: "إنشاء حسابي",
     items: "عناصر",
 

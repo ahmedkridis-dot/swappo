@@ -170,6 +170,9 @@
     items_listed: "Articles listés",
     swaps_completed: "Échanges réalisés",
     ready_to_swap: "Prêt à échanger?",
+    home_search_empty: "Aucun article trouvé",
+    store_ios_soon: "Bientôt sur l'App Store ! 🍎",
+    store_android_soon: "Bientôt sur Google Play ! 🤖",
     create_account: "Créer mon compte",
     items: "articles",
 

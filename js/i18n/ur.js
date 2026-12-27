@@ -169,6 +169,9 @@
     items_listed: "درج شدہ آئٹمز",
     swaps_completed: "مکمل ایکسچینجز",
     ready_to_swap: "تبدیل کرنے کے لیے تیار ہیں؟",
+    home_search_empty: "کوئی چیز نہیں ملی",
+    store_ios_soon: "جلد App Store پر! 🍎",
+    store_android_soon: "جلد Google Play پر! 🤖",
     create_account: "میرا اکاؤنٹ بنائیں",
     items: "چیزیں",
 
