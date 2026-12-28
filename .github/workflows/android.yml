@@ -137,7 +137,11 @@ jobs:
           adb install -r -g app-local/app-local.apk
           adb shell settings put global window_animation_scale 0
           adb logcat -c
-          snap() { sleep "$2"; adb exec-out screencap -p > "shots/$1.png"; }
+          # A picture, and a note when the app is no longer the one on screen
+          snap() {
+            sleep "$2"; adb exec-out screencap -p > "shots/$1.png"
+            adb shell dumpsys activity activities | grep -E "(topR|mR)esumedActivity" | grep -q ae.swappo.app || echo "$1: the app is not on screen" | tee -a shots/closed.txt
+          }
           open_app() { adb shell am start -W -n ae.swappo.app/.MainActivity; }
           open_app; snap 01-home 45
           adb shell pidof ae.swappo.app
@@ -160,7 +164,9 @@ jobs:
           adb shell am force-stop ae.swappo.app
           adb install -r -g app/apk/debug/app-debug.apk; sleep 10; open_app; snap 08-live-site 30
           adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|Capacitor/Console.*(rror)" | tail -40 | tee shots/log.txt
+          adb logcat -d -b all | grep -aE "Render process|renderer.*(crash|kill)|Fatal signal|am_crash|am_kill.*(swappo|sandboxed)|am_proc_died.*(swappo|sandboxed)|ActivityManager.*(swappo|sandboxed).*(died|Killing|crash)|lowmemorykiller" | cut -c1-240 | tail -40
           ! grep -q "FATAL EXCEPTION" shots/log.txt
+          test ! -e shots/closed.txt
       - name: Preview in the log
         if: always()
         run: |
