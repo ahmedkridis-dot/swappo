@@ -103,7 +103,7 @@ jobs:
       matrix:
         include:
           - { api: 36, gpu: swangle_indirect }
-          - { api: 34, gpu: swiftshader_indirect }
+          - { api: 34, gpu: swangle_indirect }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
