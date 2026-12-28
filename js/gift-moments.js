@@ -220,14 +220,14 @@
         '<button type="button" class="swp-gm-btn primary" data-gm="share"><i class="fas fa-share-alt" aria-hidden="true"></i> ' + esc(tr('share', 'Share')) + '</button>' +
         (withCaption ? '<button type="button" class="swp-gm-btn" data-gm="caption"><i class="fab fa-instagram" aria-hidden="true"></i> ' + esc(tr('gm_copy_caption', 'Copy caption for Instagram')) + '</button>' : '') +
       '</div>' +
-      (withCaption ? '<p class="swp-gm-note">' + tr('gm_tag_line', "Tag <b>@swappo.ae</b> and we'll reshare your story.") + '</p>' : '');
+      (withCaption ? '<p class="swp-gm-note">' + tr('gm_tag_line', "Tag <b>@swappoae</b> and we'll reshare your story.") + '</p>' : '');
   }
   function shareActions(itemId, item, text) {
     return {
       share: function () { share(itemId, item, text); },
       caption: async function () {
-        var cap = tr('gm_ig_caption', "Received this for free on @swappo.ae 🎁 List one thing you don't use, claim what you need. #SwappoUAE #GiftCorner");
-        if (await copy(cap)) toast(tr('gm_caption_copied', 'Caption copied — tag @swappo.ae in your story'));
+        var cap = tr('gm_ig_caption', "Received this for free on @swappoae 🎁 List one thing you don't use, claim what you need. #SwappoUAE #GiftCorner");
+        if (await copy(cap)) toast(tr('gm_caption_copied', 'Caption copied — tag @swappoae in your story'));
       }
     };
   }
