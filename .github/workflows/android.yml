@@ -166,7 +166,12 @@ jobs:
           adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|Capacitor/Console.*(rror)" | tail -40 | tee shots/log.txt
           adb logcat -d -b all | grep -aE "Render process|renderer.*(crash|kill)|Fatal signal|am_crash|am_kill.*(swappo|sandboxed)|am_proc_died.*(swappo|sandboxed)|ActivityManager.*(swappo|sandboxed).*(died|Killing|crash)|lowmemorykiller" | cut -c1-240 | tail -40
           ! grep -q "FATAL EXCEPTION" shots/log.txt
-          test ! -e shots/closed.txt
+          # On a new emulator Google Play services updates and restarts itself, and Android closes the
+          # apps that were using it. That one is not ours; any other reason fails the check
+          if [ -e shots/closed.txt ]; then
+            adb logcat -d -b events | grep -aE "am_kill.*ae\.swappo\.app.*in dying proc com\.google\.android\.gms" || exit 1
+            echo "::warning::Android closed the app because Google Play services restarted: $(tr '\n' ' ' < shots/closed.txt)"
+          fi
       - name: Preview in the log
         if: always()
         run: |
