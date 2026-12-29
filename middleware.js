@@ -11,11 +11,16 @@
 //
 // No framework, no dependencies — Web APIs only (Edge runtime).
 
-export const config = { matcher: '/pages/product.html' };
+// It also serves the ?lang=fr|ar|ur|ru version of the main public pages with a
+// translated head, so that Google can index each language (hreflang).
+
+export const config = {
+  matcher: ['/', '/pages/product.html', '/pages/catalogue.html', '/pages/giveaway.html', '/pages/pricing.html'],
+};
 
 const SUPABASE_URL = 'https://cbhdjqionkvqiflmqchu.supabase.co';
 const ANON_KEY = 'sb_publishable_aNOfDT5NUGDTN0HH5-uLuA_b58nEslu';
-const SITE = 'https://swappo.ae';
+const SITE = 'https://www.swappo.ae';
 const LOGO = SITE + '/assets/brand/swappo-logo-master.png';
 const RENDERER_UA = 'swappo-og-renderer';
 
@@ -37,8 +42,9 @@ async function fetchItem(id) {
   const r = await fetch(SUPABASE_URL + '/rest/v1/items?' + q.toString(), {
     headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY },
   });
-  if (!r.ok) return null;
-  const rows = await r.json().catch(() => []);
+  // An outage must not look like a deleted listing (that would mean noindex).
+  if (!r.ok) throw new Error('items ' + r.status);
+  const rows = await r.json();
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
 }
 
@@ -58,57 +64,162 @@ async function pickImage(item) {
   return first;
 }
 
-function buildTags(item, pageUrl, image) {
+// Only live listings belong in Google; the others keep working for people
+// who hold the link (e.g. the two sides of a finished swap).
+const INDEXABLE = ['available', 'reserved'];
+
+const SCHEMA_CONDITION = { new: 'NewCondition', like_new: 'UsedCondition', good: 'UsedCondition', fair: 'UsedCondition' };
+
+function itemName(item) {
   // "Other" / "N/A" brands never make it into the shared title.
   const brand = /^(other|n\/a)$/i.test(String(item.brand || '').trim()) ? '' : item.brand;
-  const name = [brand, item.model].filter(Boolean).join(' ').trim() || 'Item';
+  return [brand, item.model].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || 'Item';
+}
+
+function productJsonLd(item, pageUrl) {
+  const price = Number(item.price) || 0;
+  // A listing that is only open to swaps has no price to declare.
+  if (!item.is_giveaway && !(price > 0)) return '';
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: itemName(item),
+    url: pageUrl,
+    offers: {
+      '@type': 'Offer',
+      url: pageUrl,
+      price: item.is_giveaway ? 0 : price,
+      priceCurrency: 'AED',
+      availability: 'https://schema.org/' + (item.status === 'available' ? 'InStock' : 'LimitedAvailability'),
+    },
+  };
+  const photos = (Array.isArray(item.photos) ? item.photos : []).filter((p) => /^https:\/\//.test(String(p)));
+  if (photos.length) data.image = photos.slice(0, 4);
+  if (item.category) data.category = item.category;
+  if (SCHEMA_CONDITION[item.condition]) data.offers.itemCondition = 'https://schema.org/' + SCHEMA_CONDITION[item.condition];
+  // "<" escaped: listing text must never close the script tag.
+  return '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g, '\\u003c') + '</script>';
+}
+
+function buildTags(item, pageUrl, image) {
+  const name = itemName(item);
   const price = item.is_giveaway ? 'Free gift' : (item.price ? 'AED ' + Number(item.price).toLocaleString('en-US') : 'Open to swaps');
   const where = item.emirate || item.city || 'UAE';
   const cond = CONDITION[item.condition] || null;
-  const title = name + ' — ' + price + ' · Swappo';
+  const title = name + ' — ' + price + ' · ' + where + ' · Swappo';
   const desc = [price, cond, where].filter(Boolean).join(' · ') + ' — swap, buy or gift it on Swappo, the UAE\'s first barter community.';
-  return { title, desc, image: image || LOGO, pageUrl };
+  return { title, desc, image: image || LOGO, pageUrl, name };
+}
+
+// Replacements go through functions: a "$&" typed in a listing stays plain text.
+function swap(html, re, value) { return html.replace(re, () => value); }
+
+function noindex(html) {
+  return swap(html, /<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="noindex, follow">');
 }
 
 function rewriteHead(html, t) {
-  return html
-    .replace(/<title>[^<]*<\/title>/i, '<title>' + esc(t.title) + '</title>')
-    .replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + esc(t.desc) + '">')
-    .replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + esc(t.pageUrl) + '">')
-    .replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + esc(t.title) + '">')
-    .replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + esc(t.desc) + '">')
-    .replace(/<meta property="og:type" content="[^"]*">/i, '<meta property="og:type" content="product">')
-    .replace(/<meta property="og:url" content="[^"]*">/i, '<meta property="og:url" content="' + esc(t.pageUrl) + '">')
-    .replace(/<meta property="og:image" content="[^"]*">/i,
-      '<meta property="og:image" content="' + esc(t.image) + '">' +
-      '<meta property="og:image:secure_url" content="' + esc(t.image) + '">' +
-      '<meta name="twitter:image" content="' + esc(t.image) + '">' +
-      '<meta name="twitter:title" content="' + esc(t.title) + '">' +
-      '<meta name="twitter:description" content="' + esc(t.desc) + '">');
+  let h = html;
+  h = swap(h, /<title>[^<]*<\/title>/i, '<title>' + esc(t.title) + '</title>');
+  h = swap(h, /<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + esc(t.desc) + '">');
+  h = swap(h, /<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + esc(t.pageUrl) + '">');
+  h = swap(h, /<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + esc(t.title) + '">');
+  h = swap(h, /<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + esc(t.desc) + '">');
+  h = swap(h, /<meta property="og:url" content="[^"]*">/i, '<meta property="og:url" content="' + esc(t.pageUrl) + '">');
+  return h;
+}
+
+function rewriteItem(html, t, item) {
+  let h = rewriteHead(html, t);
+  h = swap(h, /<meta property="og:type" content="[^"]*">/i, '<meta property="og:type" content="product">');
+  h = swap(h, /<meta property="og:image" content="[^"]*">/i,
+    '<meta property="og:image" content="' + esc(t.image) + '">' +
+    '<meta property="og:image:secure_url" content="' + esc(t.image) + '">' +
+    '<meta name="twitter:image" content="' + esc(t.image) + '">' +
+    '<meta name="twitter:title" content="' + esc(t.title) + '">' +
+    '<meta name="twitter:description" content="' + esc(t.desc) + '">');
+  h = swap(h, /(<h1 class="product-title" id="product-title">)[^<]*(<\/h1>)/i,
+    '<h1 class="product-title" id="product-title">' + esc(t.name) + '</h1>');
+  if (!INDEXABLE.includes(item.status)) return noindex(h);
+  return swap(h, /<\/head>/i, productJsonLd(item, t.pageUrl) + '</head>');
+}
+
+// ── Translated heads ─────────────────────────────────────────
+// English lives in the static pages. The body is translated by js/i18n.js,
+// which reads the same ?lang= parameter.
+const RTL = ['ar', 'ur'];
+const HEADS = {
+  '/': {
+    fr: ['Swappo UAE | Échanger, acheter, vendre et donner aux Émirats', 'Échange ce que tu n\'utilises plus avec des gens partout aux Émirats. Publie gratuitement sur Swappo pour échanger, acheter, vendre ou donner à Dubaï, Abu Dhabi, Sharjah et ailleurs.'],
+    ar: ['Swappo الإمارات | بادل واشترِ وبِع وأهدِ أغراضك المستعملة', 'بادل ما لم تعد تحتاج إليه مع أشخاص في جميع أنحاء الإمارات. انشر أغراضك مجاناً على Swappo للمبادلة أو الشراء أو البيع أو الإهداء في دبي وأبوظبي والشارقة وغيرها.'],
+    ur: ['Swappo UAE | استعمال شدہ اشیاء کا تبادلہ، خرید، فروخت اور تحفہ', 'جو چیزیں آپ کے کام کی نہیں رہیں، ان کا UAE بھر کے لوگوں سے تبادلہ کریں۔ دبئی، ابوظہبی، شارجہ اور دیگر شہروں میں تبادلے، خرید، فروخت یا تحفے کے لیے Swappo پر مفت اشتہار لگائیں۔'],
+    ru: ['Swappo ОАЭ | Обмен, покупка, продажа и дарение вещей', 'Обменивайте ненужные вещи с людьми по всем ОАЭ. Размещайте объявления на Swappo бесплатно: обмен, покупка, продажа и дарение в Дубае, Абу-Даби, Шардже и других городах.'],
+  },
+  '/pages/catalogue.html': {
+    fr: ['Swap Market : objets d\'occasion à échanger ou acheter aux Émirats | Swappo', 'Électronique, meubles, vêtements, livres et autres objets d\'occasion à échanger, à acheter ou à recevoir en cadeau à Dubaï, Abu Dhabi, Sharjah et partout aux Émirats.'],
+    ar: ['Swap Market: أغراض مستعملة للمبادلة أو الشراء في الإمارات | Swappo', 'تصفّح الإلكترونيات والأثاث والملابس والكتب وغيرها من الأغراض المستعملة للمبادلة أو الشراء أو الحصول عليها هديةً في دبي وأبوظبي والشارقة وجميع أنحاء الإمارات.'],
+    ur: ['Swap Market: UAE میں تبادلے یا خریداری کے لیے استعمال شدہ اشیاء | Swappo', 'دبئی، ابوظہبی، شارجہ اور UAE بھر میں استعمال شدہ الیکٹرانکس، فرنیچر، کپڑے، کتابیں اور دیگر اشیاء دیکھیں۔ تبادلہ کریں، خریدیں یا تحفے میں حاصل کریں۔'],
+    ru: ['Swap Market: вещи для обмена и покупки в ОАЭ | Swappo', 'Электроника, мебель, одежда, книги и другие подержанные вещи: обменять, купить или получить в подарок в Дубае, Абу-Даби, Шардже и по всем ОАЭ.'],
+  },
+  '/pages/giveaway.html': {
+    fr: ['Objets gratuits aux Émirats | Gift Corner de Swappo', 'Découvre ce que des gens donnent gratuitement à Dubaï, Abu Dhabi, Sharjah et partout aux Émirats, et donne ce que tu n\'utilises plus.'],
+    ar: ['أغراض مجانية في الإمارات | Gift Corner من Swappo', 'اكتشف ما يقدّمه الناس مجاناً في دبي وأبوظبي والشارقة وجميع أنحاء الإمارات، وأهدِ ما لم تعد تستخدمه.'],
+    ur: ['UAE میں مفت اشیاء | Swappo کا Gift Corner', 'دیکھیں کہ دبئی، ابوظہبی، شارجہ اور UAE بھر میں لوگ کیا کچھ مفت دے رہے ہیں، اور جو چیزیں آپ استعمال نہیں کرتے وہ کسی کو دے دیں۔'],
+    ru: ['Вещи даром в ОАЭ | Gift Corner от Swappo', 'Посмотрите, что люди отдают бесплатно в Дубае, Абу-Даби, Шардже и по всем ОАЭ, и отдайте то, чем больше не пользуетесь.'],
+  },
+  '/pages/pricing.html': {
+    fr: ['Tarifs : annonces gratuites et Swappo Pro | Swappo', 'Publie, échange, achète et vends gratuitement sur Swappo. Swappo Pro coûte 29 AED par mois et ajoute des boosts, plus de demandes de cadeaux et zéro publicité.'],
+    ar: ['الأسعار: إعلانات مجانية وSwappo Pro | Swappo', 'انشر وبادل واشترِ وبِع مجاناً على Swappo. يكلّف Swappo Pro مبلغ 29 درهماً شهرياً ويضيف تعزيزات للإعلانات وطلبات هدايا أكثر وتصفّحاً بلا إعلانات تجارية.'],
+    ur: ['قیمتیں: مفت اشتہارات اور Swappo Pro | Swappo', 'Swappo پر مفت اشتہار لگائیں، تبادلہ کریں، خریدیں اور بیچیں۔ Swappo Pro کی قیمت 29 درہم ماہانہ ہے، جس میں بوسٹس، تحفوں کی زیادہ درخواستیں اور اشتہارات سے پاک استعمال شامل ہے۔'],
+    ru: ['Цены: бесплатные объявления и Swappo Pro | Swappo', 'Размещайте, обменивайте, покупайте и продавайте на Swappo бесплатно. Swappo Pro стоит 29 AED в месяц: продвижение объявлений, больше заявок на подарки и без рекламы.'],
+  },
+};
+
+function rewriteLang(html, path, lang) {
+  const [title, desc] = HEADS[path][lang];
+  const h = rewriteHead(html, { title, desc, pageUrl: SITE + path + '?lang=' + lang });
+  return swap(h, /<html[^>]*>/i, '<html lang="' + lang + '" dir="' + (RTL.includes(lang) ? 'rtl' : 'ltr') + '">');
+}
+
+// The static page itself, fetched with our own UA so this middleware passes it through.
+async function staticPage(url, path) {
+  const page = await fetch(new URL(path === '/' ? '/index.html' : path, url.origin), { headers: { 'user-agent': RENDERER_UA } });
+  return page.ok ? page.text() : null;
+}
+
+function htmlResponse(html, tag) {
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=300, s-maxage=900',
+      'x-swappo-og': tag,
+    },
+  });
 }
 
 export default async function middleware(req) {
   const url = new URL(req.url);
-  const id = (url.searchParams.get('id') || '').trim();
+  const path = url.pathname;
   const ua = req.headers.get('user-agent') || '';
-  if (!id || !UUID.test(id) || ua.includes(RENDERER_UA)) return; // no item id → static file
+  if (ua.includes(RENDERER_UA)) return;
 
   try {
-    const item = await fetchItem(id);
-    if (!item) return;
-    // Same static page, fetched with a non-bot UA so this middleware passes it through.
-    const page = await fetch(new URL('/pages/product.html', url.origin), { headers: { 'user-agent': RENDERER_UA } });
-    if (!page.ok) return;
-    const image = await pickImage(item);
-    const html = rewriteHead(await page.text(), buildTags(item, SITE + '/pages/product.html?id=' + encodeURIComponent(id), image));
-    return new Response(html, {
-      status: 200,
-      headers: {
-        'content-type': 'text/html; charset=utf-8',
-        'cache-control': 'public, max-age=300, s-maxage=900',
-        'x-swappo-og': 'item',
-      },
-    });
+    if (path !== '/pages/product.html') {
+      const lang = url.searchParams.get('lang') || '';
+      if (!HEADS[path] || !Object.hasOwn(HEADS[path], lang)) return; // English → static file
+      const html = await staticPage(url, path);
+      return html ? htmlResponse(rewriteLang(html, path, lang), 'lang') : undefined;
+    }
+
+    const id = (url.searchParams.get('id') || '').trim();
+    if (!id) return; // the page itself redirects to the Swap Market
+    const item = UUID.test(id) ? await fetchItem(id) : null;
+    const html = await staticPage(url, path);
+    if (!html) return;
+    if (!item) return htmlResponse(noindex(html), 'gone');
+    const pageUrl = SITE + path + '?id=' + encodeURIComponent(id);
+    return htmlResponse(rewriteItem(html, buildTags(item, pageUrl, await pickImage(item)), item), 'item');
   } catch (_) {
     return; // any failure → serve the static page as before
   }
