@@ -1,15 +1,9 @@
 # Swappo — public site
+# Do not block /js/ or /css/: listings and translations are drawn by JavaScript,
+# and Google sees an empty page without them.
+# Private pages (login, chat, profile, publier…) carry a noindex tag. They must
+# stay crawlable, otherwise Google never reads that tag.
 User-agent: *
 Allow: /
-Disallow: /pages/login.html
-Disallow: /pages/onboarding.html
-Disallow: /pages/confirm.html
-Disallow: /pages/reset-password.html
-Disallow: /pages/chat.html
-Disallow: /pages/profile.html
-Disallow: /pages/publier.html
-Disallow: /coming-soon.html
-Disallow: /js/
-Disallow: /css/
 
-Sitemap: https://swappo.ae/sitemap.xml
+Sitemap: https://www.swappo.ae/sitemap.xml

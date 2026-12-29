@@ -12,7 +12,7 @@
 
 const SUPABASE_URL = 'https://cbhdjqionkvqiflmqchu.supabase.co';
 const ANON_KEY = 'sb_publishable_aNOfDT5NUGDTN0HH5-uLuA_b58nEslu';
-const SITE = 'https://swappo.ae';
+const SITE = 'https://www.swappo.ae';
 const FALLBACK_IMAGE = SITE + '/assets/brand/swappo-social-cover-1200x630.png';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
