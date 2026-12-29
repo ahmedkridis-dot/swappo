@@ -1,0 +1,190 @@
+# Builds the Android app (Capacitor wrapper): an installable test APK and the
+# bundle (.aab) Google Play asks for, then opens it in an emulator and takes
+# screenshots.
+# The bundle is signed only when the ANDROID_* secrets exist (docs/STORES.md).
+name: Android build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - '.github/workflows/android.yml'
+      - 'android/**'
+      - 'www/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build APK and bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+
+      # Push notifications: Firebase's file, kept out of the public repository.
+      - name: Firebase configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          else echo "::notice::No GOOGLE_SERVICES_JSON secret: built without push notifications"; fi
+
+      - name: Upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          else echo "::notice::No ANDROID_KEYSTORE_BASE64 secret: the bundle is not signed"; fi
+
+      - run: npx cap sync android
+
+      - name: Build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon assembleDebug bundleRelease lintVitalRelease
+          ls -la app/build/outputs/apk/debug app/build/outputs/bundle/release
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk | grep -E "^package|dkVersion|uses-permission|^application-label:"
+
+      # Same app, but it opens this commit's pages instead of the live site.
+      - name: Build the copy used for the screenshots
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/live.apk
+          python3 -c 'import json;p="android/app/src/main/assets/capacitor.config.json";c=json.load(open(p));c["server"].update(url="http://localhost:8080/",cleartext=True);json.dump(c,open(p,"w"))'
+          (cd android && ./gradlew --no-daemon assembleDebug)
+          mkdir -p shots-apk && cp android/app/build/outputs/apk/debug/app-debug.apk shots-apk/app-local.apk
+          cp /tmp/live.apk android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-app-local
+          path: shots-apk/
+          retention-days: 3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-app
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+  screenshots:
+    name: Launch, screenshot (${{ matrix.api }}, ${{ matrix.gpu }})
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, gpu: swangle_indirect }
+          - { api: 34, gpu: swangle_indirect }
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-app
+          path: app
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-app-local
+          path: app-local
+      - name: Allow the emulator to use the CPU's virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start the emulator
+        run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --install "emulator" "platform-tools" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n swappo -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_7
+          nohup "$ANDROID_HOME/emulator/emulator" -avd swappo -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -gpu ${{ matrix.gpu }} > /tmp/emulator.log 2>&1 &
+          timeout 420 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done' || { tail -60 /tmp/emulator.log; exit 1; }
+      - name: Screenshots
+        run: |
+          export PATH="$PATH:$ANDROID_HOME/platform-tools"
+          mkdir -p shots
+          python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 & SITE=$!
+          adb reverse tcp:8080 tcp:8080
+          adb install -r -g app-local/app-local.apk
+          adb shell settings put global window_animation_scale 0
+          adb logcat -c
+          # A picture, and a note when the app is no longer the one on screen
+          snap() {
+            sleep "$2"; adb exec-out screencap -p > "shots/$1.png"
+            adb shell dumpsys activity activities | grep -E "(topR|mR)esumedActivity" | grep -q ae.swappo.app || echo "$1: the app is not on screen" | tee -a shots/closed.txt
+          }
+          open_app() { adb shell am start -W -n ae.swappo.app/.MainActivity; }
+          open_app; snap 01-home 45
+          adb shell pidof ae.swappo.app
+          W=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); X=${W%x*}; Y=${W#*x}
+          tab() { adb shell input tap $((X * $1 / 10)) $((Y * 937 / 1000)); }
+          tab 3; snap 02-market 15
+          tab 7; snap 03-gifts 15
+          tab 9; snap 04-login 12
+          adb shell input keyevent KEYCODE_BACK; snap 05-after-back 8
+          # Opened again without a network, after a visit
+          adb shell am force-stop ae.swappo.app
+          kill $SITE; adb shell svc wifi disable; adb shell svc data disable; sleep 4
+          open_app; snap 06-no-network 15
+          # First opening ever without a network: the page inside the app
+          adb shell pm clear ae.swappo.app; open_app; snap 07-no-network-first-time 15
+          # The real thing: the store build's address
+          adb shell svc wifi enable; adb shell svc data enable; sleep 10
+          # Stopped first, and left time to settle: Android can start the process while its package
+          # is being replaced, and that process dies in ActivityThread before any code of the app
+          adb shell am force-stop ae.swappo.app
+          adb install -r -g app/apk/debug/app-debug.apk; sleep 10; open_app; snap 08-live-site 30
+          adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|Capacitor/Console.*(rror)" | tail -40 | tee shots/log.txt
+          adb logcat -d -b all | grep -aE "Render process|renderer.*(crash|kill)|Fatal signal|am_crash|am_kill.*(swappo|sandboxed)|am_proc_died.*(swappo|sandboxed)|ActivityManager.*(swappo|sandboxed).*(died|Killing|crash)|lowmemorykiller" | cut -c1-240 | tail -40
+          ! grep -q "FATAL EXCEPTION" shots/log.txt
+          # On a new emulator Google Play services updates and restarts itself, and Android closes the
+          # apps that were using it. That one is not ours; any other reason fails the check
+          if [ -e shots/closed.txt ]; then
+            adb logcat -d -b events | grep -aE "am_kill.*ae\.swappo\.app.*in dying proc com\.google\.android\.gms" || exit 1
+            echo "::warning::Android closed the app because Google Play services restarted: $(tr '\n' ' ' < shots/closed.txt)"
+          fi
+      - name: Preview in the log
+        if: always()
+        run: |
+          tail -40 /tmp/emulator.log; free -m; df -h / | tail -1
+          shopt -s nullglob
+          for f in shots/*.png; do
+            python3 -c 'import PIL' 2>/dev/null || pip install -q pillow --break-system-packages
+            python3 -c 'import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert("RGB");i.thumbnail((900,900));i.save("/tmp/p.jpg",quality=45)' "$f" || continue
+            echo "PREVIEW $(basename "$f" .png) $(base64 -w0 /tmp/p.jpg)"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-screenshots-${{ matrix.api }}
+          path: shots/
+          retention-days: 30

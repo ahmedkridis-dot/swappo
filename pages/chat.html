@@ -1497,6 +1497,7 @@
   <script src="../js/vendor/qrcode.min.js" defer></script>
   <script src="../js/supabase.js" defer></script>
   <script src="../js/stripe.js" defer></script>
+  <script src="../js/qr-scan.js" defer></script>
   <!-- Capacitor native bridge (iOS/Android wrapper + push tokens). -->
   <script src="../js/platform.js" defer></script>
   <script src="../js/push-notifications.js" defer></script>
@@ -2191,6 +2192,7 @@
     rem.innerHTML =
       '<span style="font-size:20px;line-height:1;" aria-hidden="true">📱</span>' +
       '<span style="flex:1;">' + _chatT('qr_reminder', '<strong>When you meet, scan the QR code</strong> to confirm this swap — 10 seconds, and it boosts both profiles.') + '</span>' +
+      (window.SwappoAppShell ? '<button type="button" data-swp-scan style="min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:var(--primary,#09B1BA);color:#fff;font-weight:700;font-size:12px;">' + _chatT('scan_btn', 'Scan their QR code') + '</button>' : '') +
       '<button type="button" onclick="showHowItWorks(true)" style="background:none;border:none;color:var(--primary,#09B1BA);font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">' + _chatT('qr_how_link', 'How it works ⓘ') + '</button>';
   }
 
@@ -2972,6 +2974,7 @@
       var mayCancel = await _canCancelDeal(convId);
       actionsHTML = '<div class="dp-actions">' +
         '<button class="dp-btn primary" onclick="showQRConfirmation(\'' + convId + '\')"><i class="fas fa-qrcode"></i> Confirm Exchange</button>' +
+        (window.SwappoAppShell ? '<button class="dp-btn primary" data-swp-scan><i class="fas fa-camera"></i> ' + _chatT('scan_btn', 'Scan their QR code') + '</button>' : '') +
         (mayCancel ? '<button class="dp-btn danger" onclick="cancelDeal(\'' + convId + '\')"><i class="fas fa-times"></i> ' + _chatT('dp_cancel_deal', 'Cancel deal') + '</button>' : '') +
       '</div>';
     }

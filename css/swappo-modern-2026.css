@@ -75,6 +75,7 @@ h1, h2, h3, h4, .display {
 
 /* ===== AMBIENT GRADIENT ORBS (background mesh) ===== */
 .ambient-mesh {
+  overflow-x: clip; /* its moving background widened the page: phones pushed the app's tab bar off screen */
   position: relative;
   isolation: isolate;
 }

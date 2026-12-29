@@ -18,7 +18,9 @@ let userLat = parseFloat(localStorage.getItem(LS_KEYS.LAT)) || null;
 let userLng = parseFloat(localStorage.getItem(LS_KEYS.LNG)) || null;
 let userArea = localStorage.getItem(LS_KEYS.AREA) || null;
 let currentRadius = parseInt(localStorage.getItem(LS_KEYS.RADIUS), 10);
-if (isNaN(currentRadius)) currentRadius = 5;
+// 5 km is only our starting point until the visitor picks a radius themselves
+let radiusIsDefault = isNaN(currentRadius);
+if (radiusIsDefault) currentRadius = 5;
 
 // Public namespace so other scripts (SwappoItems.renderCard etc) can reach helpers
 window.Swappo = window.Swappo || {};
@@ -131,6 +133,7 @@ function retryLocation() {
 // Radius selector
 function setRadius(km, btn) {
   currentRadius = km;
+  radiusIsDefault = false;
   localStorage.setItem(LS_KEYS.RADIUS, km);
 
   // Update active button
@@ -164,6 +167,16 @@ function filterProductsByDistance(maxKm) {
       card.style.display = dist <= maxKm ? '' : 'none';
     }
   });
+
+  // Nothing within our starting radius: show all of the UAE rather than an empty page
+  if (radiusIsDefault && maxKm > 0) {
+    const cards = Array.from(document.querySelectorAll('.product-card'));
+    if (cards.length && cards.every(card => card.style.display === 'none')) {
+      currentRadius = 0;
+      hydrateRadiusButtons();
+      filterProductsByDistance(0);
+    }
+  }
 }
 
 // Re-render distance text on every visible card from current GPS

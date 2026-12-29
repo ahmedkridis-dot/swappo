@@ -182,7 +182,7 @@
         <a href="../index.html" class="legal-back"><i class="fas fa-arrow-left"></i> Back to home</a>
 
         <h1>Privacy Policy</h1>
-        <p class="last-updated">Last updated: March 2026</p>
+        <p class="last-updated">Last updated: December 2026</p>
 
         <h2>1. Introduction</h2>
         <p>Swappo ("we," "us," "our," or "Company") respects your privacy and is committed to protecting your personal data. This Privacy Policy explains how we collect, use, share, and protect your information when you use our website, mobile application (PWA), and associated services (collectively, the "Service").</p>
@@ -218,7 +218,7 @@
         <h3>3.3 Information from Third Parties</h3>
         <ul>
           <li><strong>Payment Processors:</strong> Stripe provides transaction confirmation and fraud signals</li>
-          <li><strong>AI Moderation Services:</strong> Google Vision or AWS Rekognition detect prohibited content in photos; we receive only the detection results (yes/no), not the processed images</li>
+          <li><strong>AI Moderation Services:</strong> an automated check by Anthropic (Claude API) looks at the photos of a listing before it is published; we receive only its verdict and the reason</li>
           <li><strong>Cloud Hosting:</strong> Supabase may log metadata about data access and API calls for security purposes</li>
         </ul>
 
@@ -290,10 +290,11 @@
         <ul>
           <li><strong>Payment Processing:</strong> Stripe (payment processor) — receives subscription and transaction data, email, and payment method details. Stripe does not receive item information. Stripe's privacy policy applies.</li>
           <li><strong>Cloud Hosting:</strong> Supabase (database and authentication) — stores all user account data, chat messages, and listings in the cloud. Supabase infrastructure is hosted on global cloud providers (AWS/Google Cloud). Data is encrypted in transit and at rest.</li>
-          <li><strong>Content Moderation:</strong> Google Vision or AWS Rekognition (AI image detection) — receives photos you upload for analysis to detect weapons, drugs, nudity, and prohibited content. These services do not store your photos; they only return detection results (safe/unsafe).</li>
+          <li><strong>Content Moderation:</strong> Anthropic (Claude API) — receives the photos you add to a listing, to check that they show a real item in the right category and no prohibited content. It returns a verdict, which decides whether the photo can be published.</li>
           <li><strong>Delivery Partners (Optional):</strong> If you opt in to Swappo delivery services (future feature), we may share name, phone, and address with logistics partners (e.g., Aramex, SMSA) to arrange delivery</li>
-          <li><strong>Email Service:</strong> Transactional emails are sent via a third-party email provider (e.g., SendGrid, AWS SES)</li>
-          <li><strong>Analytics:</strong> Non-personally-identifiable analytics (page views, user journeys) may be sent to Google Analytics or Mixpanel to understand usage patterns</li>
+          <li><strong>Email Service:</strong> Transactional emails are sent via a third-party email provider (Resend)</li>
+          <li><strong>Push Notifications (mobile app):</strong> Apple (APNs) and Google (Firebase Cloud Messaging) — receive a device identifier and the text of the notification, to deliver it to your phone. You can turn notifications off in your phone's settings.</li>
+          <li><strong>Analytics:</strong> Swappo does not use any third-party analytics or advertising tracker at this time</li>
         </ul>
 
         <h3>6.3 Data NOT Shared</h3>
@@ -366,7 +367,7 @@
 
         <h3>9.3 Analytics Cookies</h3>
         <ul>
-          <li>Google Analytics tracking (if enabled) to measure page views, user journey, feature usage</li>
+          <li>None at this time: Swappo does not load any third-party analytics tool</li>
         </ul>
         <p>You may disable non-essential cookies by using our cookie consent banner or your browser settings. However, disabling essential cookies will prevent the app from functioning.</p>
 
@@ -420,9 +421,9 @@
         <h2>12. International Data Transfers</h2>
         <ul>
           <li><strong>Supabase Cloud:</strong> Data is hosted on AWS/Google Cloud infrastructure, which may be located in regions outside the UAE (US, EU, or other global locations)</li>
-          <li><strong>Google Vision / AWS Rekognition:</strong> Photo analysis may occur in cloud regions outside the UAE</li>
+          <li><strong>Anthropic:</strong> The automated photo check may occur in cloud regions outside the UAE</li>
           <li><strong>Stripe:</strong> Payment processing occurs in the US but is PCI compliant and encrypted</li>
-          <li><strong>Google Analytics:</strong> Analytics data is transferred to Google servers outside the UAE</li>
+          <li><strong>Apple and Google (push notifications):</strong> The device identifier and the text of notifications pass through their servers outside the UAE</li>
         </ul>
         <p>Data is protected during transfer via encryption (HTTPS/TLS) and complies with UAE data protection standards. By using Swappo, you consent to international data transfers necessary to provide the Service.</p>
 

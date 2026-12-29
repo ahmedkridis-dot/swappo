@@ -1914,7 +1914,32 @@
     action_sort: "ترتیب",
     action_add_photo: "تصویر شامل کریں",
     action_search: "تلاش",
-    action_edit: "ترمیم"
+    action_edit: "ترمیم",
+
+    // Report, block, QR scanner (js/safety.js, js/qr-scan.js)
+    safety_report_title: "آپ اس کی اطلاع کیوں دے رہے ہیں؟",
+    safety_reason_fake: "جعلی اشتہار یا پروفائل",
+    safety_reason_scam: "دھوکہ یا فراڈ",
+    safety_reason_inappropriate: "نازیبا یا نامناسب مواد",
+    safety_reason_harassment: "ہراسانی یا دھمکیاں",
+    safety_reason_counterfeit: "نقلی چیز",
+    safety_reason_banned: "ممنوعہ چیز",
+    safety_reason_other: "دیگر",
+    safety_details_ph: "تفصیل شامل کریں (اختیاری)",
+    safety_also_block: "اس ممبر کو بلاک بھی کریں",
+    safety_send: "رپورٹ بھیجیں",
+    safety_report_sent: "شکریہ۔ ہماری ٹیم آپ کی رپورٹ کا جائزہ لے گی۔",
+    safety_error: "یہ کام نہیں ہوا۔ دوبارہ کوشش کریں یا contact@swappo.ae پر لکھیں۔",
+    safety_block_title: "اس ممبر کو بلاک کریں؟",
+    safety_block_text: "آپ کو اس کے اشتہارات نظر نہیں آئیں گے۔ آپ دونوں ایک دوسرے کو آفر یا پیغام نہیں بھیج سکیں گے، اور آپ کے درمیان زیر التوا آفرز منسوخ ہو جائیں گی۔ آپ اسے سیٹنگز میں واپس کر سکتے ہیں۔",
+    safety_blocked: "ممبر بلاک ہو گیا۔ آپ کو اس کے اشتہارات نظر نہیں آئیں گے اور وہ آپ سے رابطہ نہیں کر سکے گا۔",
+    safety_unblock: "ان بلاک کریں",
+    safety_unblocked: "ممبر ان بلاک ہو گیا۔",
+    safety_blocked_title: "بلاک شدہ ممبرز",
+    scan_btn: "ان کا QR کوڈ اسکین کریں",
+    scan_hint: "کیمرہ دوسرے ممبر کے QR کوڈ پر رکھیں",
+    scan_no_camera: "کیمرہ دستیاب نہیں۔ فون کی سیٹنگز میں Swappo کو اجازت دیں، پھر دوبارہ کوشش کریں۔",
+    gift_month_used_app: "آپ اگلے مہینے دوبارہ مفت تحفہ مانگ سکتے ہیں۔"
 
   };
   if (typeof window.__SWAPPO_I18N_REGISTER__ === 'function') {

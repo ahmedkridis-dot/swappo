@@ -1912,7 +1912,32 @@
     action_sort: "Сортировка",
     action_add_photo: "Добавить фото",
     action_search: "Поиск",
-    action_edit: "Редактировать"
+    action_edit: "Редактировать",
+
+    // Report, block, QR scanner (js/safety.js, js/qr-scan.js)
+    safety_report_title: "Почему вы отправляете жалобу?",
+    safety_reason_fake: "Поддельное объявление или профиль",
+    safety_reason_scam: "Мошенничество",
+    safety_reason_inappropriate: "Оскорбительный или неприемлемый контент",
+    safety_reason_harassment: "Преследование или угрозы",
+    safety_reason_counterfeit: "Подделка",
+    safety_reason_banned: "Запрещённый товар",
+    safety_reason_other: "Другое",
+    safety_details_ph: "Добавьте подробности (необязательно)",
+    safety_also_block: "Также заблокировать этого участника",
+    safety_send: "Отправить жалобу",
+    safety_report_sent: "Спасибо. Наша команда рассмотрит вашу жалобу.",
+    safety_error: "Не получилось. Попробуйте ещё раз или напишите на contact@swappo.ae.",
+    safety_block_title: "Заблокировать этого участника?",
+    safety_block_text: "Вы больше не увидите его объявления. Вы не сможете отправлять друг другу предложения и сообщения, а ожидающие предложения между вами будут отменены. Это можно отменить в настройках.",
+    safety_blocked: "Участник заблокирован. Вы не увидите его объявления, и он не сможет с вами связаться.",
+    safety_unblock: "Разблокировать",
+    safety_unblocked: "Участник разблокирован.",
+    safety_blocked_title: "Заблокированные участники",
+    scan_btn: "Сканировать его QR-код",
+    scan_hint: "Наведите камеру на QR-код другого участника",
+    scan_no_camera: "Камера недоступна. Разрешите доступ для Swappo в настройках телефона и попробуйте снова.",
+    gift_month_used_app: "Следующий бесплатный запрос будет доступен в следующем месяце."
 
   };
   if (typeof window.__SWAPPO_I18N_REGISTER__ === 'function') {

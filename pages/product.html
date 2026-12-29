@@ -1003,6 +1003,7 @@
 <script src="../js/source-tag.js" defer></script>
 <script src="../js/supabase.js" defer></script>
 <script src="../js/stripe.js" defer></script>
+<script src="../js/safety.js" defer></script>
 <script src="../js/swappo-items.js" defer></script>
 <script src="../js/share-sheet.js" defer></script>
 <script src="../js/banned-guard.js" defer></script>
@@ -1715,7 +1716,7 @@
           _productBuildModal(
             '<div style="font-size:52px;margin-bottom:14px;">🎉</div>' +
             '<h3 style="font-size:22px;font-weight:800;color:#1A1A2E;margin:0 0 12px;">You\'ve claimed your free gift this month</h3>' +
-            '<p style="font-size:15px;line-height:1.6;color:#6B7280;margin:0 0 24px;">Come back next month for another free claim, or upgrade to <strong style="color:#09B1BA;">Swappo Pro</strong> to claim up to 5 gifts per month, plus no ads, analytics, and Pro boosts included.</p>' +
+            '<p style="font-size:15px;line-height:1.6;color:#6B7280;margin:0 0 24px;">' + (window.SwappoAppShell ? t('gift_month_used_app') : 'Come back next month for another free claim, or upgrade to <strong style="color:#09B1BA;">Swappo Pro</strong> to claim up to 5 gifts per month, plus no ads, analytics, and Pro boosts included.') + '</p>' +
             '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;">' +
               '<button data-pay-cta="pro" onclick="window.location.href=\'pricing.html\'" style="background:#09B1BA;color:white;border:none;padding:13px 28px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 4px 12px rgba(9,177,186,0.3);width:100%;max-width:280px;">Upgrade to Pro — 29 AED/mo</button>' +
               '<button onclick="this.closest(\'div[style*=fixed]\').remove();" style="background:transparent;border:none;padding:10px 22px;font-weight:600;cursor:pointer;color:#6B7280;font-size:14px;">I\'ll come back next month</button>' +
@@ -2272,11 +2273,7 @@
       window.location.href = 'login.html';
       return;
     }
-    var labels = ['Fake item', 'Inappropriate', 'Scam/Fraud', 'Counterfeit', 'Banned item', 'Other'];
-    var idx = prompt('Why are you reporting?\n\n' + labels.map(function(l, i) { return (i + 1) + '. ' + l; }).join('\n'));
-    if (idx && idx >= 1 && idx <= 6) {
-      showToast('Report submitted. Our team will review this item.');
-    }
+    if (window.SwappoSafety && currentItem) SwappoSafety.report({ itemId: currentItem.id, userId: currentItem.user_id });
   }
 
   // ============================================================

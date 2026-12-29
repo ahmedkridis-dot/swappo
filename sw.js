@@ -8,7 +8,7 @@
 // ASSET_CACHE (cache-first): if only CACHE_NAME moves, returning visitors keep
 // the previous JS forever — that happened from v137 to v145 (2026-09-21).
 // Bump VERSION on every JS / CSS / dictionary change.
-const VERSION = 'v159';
+const VERSION = 'v160';
 const CACHE_NAME = 'swappo-' + VERSION;
 const ASSET_CACHE = 'swappo-assets-' + VERSION;
 const API_CACHE = 'swappo-api-' + VERSION;
@@ -24,6 +24,41 @@ const PRECACHE_URLS = [
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
 ];
 
+// What index.html loads, so that opening Swappo without a network shows the
+// real page, not an unstyled one. A missing file must not stop the install.
+const SHELL_URLS = [
+  '/css/style.css',
+  '/css/swappo-visual.css',
+  '/css/swappo-modern-2026.css',
+  '/css/landing-upgrade.css',
+  '/js/mega-menu.js',
+  '/js/source-tag.js',
+  '/js/supabase.js',
+  '/js/platform.js',
+  '/js/push-notifications.js',
+  '/js/swappo-items.js',
+  '/js/share-sheet.js',
+  '/js/constants.js',
+  '/js/toast.js',
+  '/js/a11y-helpers.js',
+  '/js/dashboard-link.js',
+  '/js/notifications-bell.js',
+  '/js/gift-moments.js',
+  '/js/messages-icon.js',
+  '/js/animations.js',
+  '/js/cookie-consent.js',
+  '/js/app.js',
+  '/js/swappo-animations.js',
+  '/js/live-stats.js',
+  '/js/hero-cta.js',
+  '/js/homepage-feed.js',
+  '/js/swappo-modern-2026.js',
+  '/js/i18n/en.js',
+  '/js/i18n.js',
+  '/js/app-shell.js',
+  '/js/register-sw.js'
+];
+
 /**
  * INSTALL EVENT
  * Pre-cache essential files for offline access
@@ -35,7 +70,8 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         console.log('[Service Worker] Pre-caching critical resources');
-        return cache.addAll(PRECACHE_URLS);
+        return cache.addAll(PRECACHE_URLS)
+          .then(() => Promise.all(SHELL_URLS.map((url) => cache.add(url).catch(() => {}))));
       })
       .then(() => {
         console.log('[Service Worker] Installation complete');
