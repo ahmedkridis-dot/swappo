@@ -1727,7 +1727,7 @@
         return;
       }
 
-      // STEP 4 — Insert swap giveaway_claim + notification
+      // STEP 4 — Insert swap giveaway_claim
       if (currentItem.user_id === currentUser.id) { showToast("You can't claim your own gift"); return; }
       // One pending request per user per gift (also enforced by a unique
       // index, migration 034).
@@ -1750,19 +1750,7 @@
         showToast(swErr.message || 'Could not claim'); return;
       }
 
-      try {
-        // The giver sees who is asking (badge, seniority, latest listing) — never a name.
-        var cs = (window.SwappoItems && SwappoItems.claimerSummary) ? await SwappoItems.claimerSummary(currentUser.id) : { line: '', badge: '', joined: null, item: null };
-        await window.db.from('notifications').insert({
-          user_id: currentItem.user_id,
-          kind: 'gift_claimed',
-          type: 'gift',
-          title: 'Someone claimed your gift',
-          message: (cs.line ? cs.line + ' — ' : '') + 'Accept it to open the chat and arrange the hand-off.',
-          url: '/pages/profile.html?tab=swap-dashboard&sub=received',
-          payload: { swap_id: swap.id, item_id: currentItem.id, claimer_id: currentUser.id, claimer_badge: cs.badge, claimer_joined: cs.joined, claimer_item: cs.item }
-        });
-      } catch (nErr) { /* non-blocking */ }
+      // The giver's notification is created by the database (migration 061).
 
       // STEP 5 — Success UI
       showToast('🎁 ' + t('gift_claim_sent'));

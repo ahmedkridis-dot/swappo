@@ -141,39 +141,7 @@
     const { data, error } = await global.db.from(TABLE).insert(row).select('*').single();
     if (error) return { success: false, error: error.message };
 
-    // Notify the RECEIVER in Supabase (so they see it across devices).
-    try {
-      var boxCount = 0;
-      if (proposerBoxId && Array.isArray(myItemIds)) boxCount = myItemIds.length;
-      var titleTxt = isPurchase ? 'New purchase offer'
-                   : (proposerBoxId ? 'New Swap Box offer' : 'New swap offer');
-      var msgTxt;
-      if (isPurchase) {
-        msgTxt = 'Someone wants to buy your item' + (Number(cashAmount) > 0 ? ' for ' + Number(cashAmount) + ' AED' : '') + '.';
-      } else if (proposerBoxId) {
-        msgTxt = 'Someone proposed a Swap Box of ' + boxCount + ' items for your item.';
-      } else {
-        msgTxt = 'Someone proposed a swap on your item.';
-      }
-      await global.db.from('notifications').insert({
-        user_id: receiverUserId,
-        kind: isPurchase ? 'offer_received' : 'swap_proposed',
-        type: isPurchase ? 'offer' : 'swap',
-        title: titleTxt,
-        message: msgTxt,
-        url: '/pages/profile.html?tab=swap-dashboard&sub=received',
-        payload: {
-          swap_id: data.id,
-          item_id: targetItemId,
-          proposer_id: uid,
-          proposer_box_id: proposerBoxId,
-          proposer_box_count: boxCount,
-          receiver_box_id: theirBoxId,
-          cash_amount: Number(cashAmount) || 0,
-          cash_direction: cashDirection
-        }
-      });
-    } catch (e) { console.warn('[propose] notify receiver failed:', e.message || e); }
+    // The receiver's notification is created by the database (migration 061).
 
     // Local toast for the proposer — bell will pick up the notification row.
     if (global.Toast) {
