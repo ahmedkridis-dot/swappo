@@ -183,8 +183,9 @@ function rewriteLang(html, path, lang) {
 
 // The static page itself, fetched with our own UA so this middleware passes it through.
 async function staticPage(url, path) {
-  const page = await fetch(new URL(path === '/' ? '/index.html' : path, url.origin), { headers: { 'user-agent': RENDERER_UA } });
-  return page.ok ? page.text() : null;
+  // Never follow a redirect: on protected previews it leads to Vercel's login page.
+  const page = await fetch(new URL(path === '/' ? '/index.html' : path, url.origin), { headers: { 'user-agent': RENDERER_UA }, redirect: 'manual' });
+  return page.status === 200 ? page.text() : null;
 }
 
 function htmlResponse(html, tag) {
