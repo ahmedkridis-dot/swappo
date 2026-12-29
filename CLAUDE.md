@@ -204,5 +204,12 @@ Logo | Search | Chat icon | Profile icon | "Join the Swap" | "Drop an Item"
 ## Cache PWA (à chaque changement JS / CSS / dictionnaire)
 `sw.js` sert scripts, styles et images en cache-first. Après toute modification de `js/`, `css/` ou `js/i18n/`, incrémenter **`const VERSION`** dans `sw.js` (une seule constante pour les trois caches). Ne jamais renommer un seul cache : de v137 à v145 seul `CACHE_NAME` bougeait et les visiteurs déjà venus gardaient les anciens scripts.
 
+## Visibilité sur Google
+- Adresse officielle : `https://www.swappo.ae` (`swappo.ae` y redirige). Toutes les balises canonical, og:url et le sitemap l'utilisent.
+- Ne jamais bloquer `/js/` ou `/css/` dans `robots.txt` : sans eux, Google voit des pages vides.
+- `/sitemap.xml` est généré par `api/sitemap.js` (pages + annonces disponibles). Une nouvelle page publique s'y ajoute à la main.
+- Langues : `?lang=fr|ar|ur|ru`. Pour traduire une page de plus, l'ajouter à la fois dans `HEADS` et `matcher` (`middleware.js`), dans `TRANSLATED` (`api/sitemap.js`) et dans les balises hreflang de la page.
+- Une carte d'annonce doit contenir un vrai `<a href>`, pas seulement un `onclick`.
+
 ## Modération (commande d'Ahmed)
 Quand Ahmed écrit « bannis / suspends l'utilisateur x@y.com », suivre **`docs/MODERATION.md`** à la lettre : identifier le compte par email exact, montrer ses annonces, attendre le « ok », passer la fausse annonce en `suspended` (le trigger `on_item_suspended` ferme le compte et envoie la notification + l'email). **Règle Swappo : une fausse annonce = compte fermé, sans avertissement.** Jamais de `delete`. Rapport en 3 lignes.

@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#09B1BA">
   <meta name="robots" content="index, follow">
   <meta name="description" content="View item details on Swappo. Propose a swap, buy with cash, or combine both on the UAE's first barter, gift & recycle marketplace.">
-  <link rel="canonical" href="https://swappo.ae/pages/product.html">
+  <link rel="canonical" href="https://www.swappo.ae/pages/product.html">
   <meta property="og:title" content="Product — Swappo">
   <meta property="og:description" content="Swap, buy, or gift items across the UAE on Swappo.">
   <meta property="og:type" content="product">
-  <meta property="og:url" content="https://swappo.ae/pages/product.html">
-  <meta property="og:image" content="https://swappo.ae/assets/brand/swappo-logo-master.png">
+  <meta property="og:url" content="https://www.swappo.ae/pages/product.html">
+  <meta property="og:image" content="https://www.swappo.ae/assets/brand/swappo-logo-master.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../assets/brand/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/swappo-logo-32.png">
@@ -1208,7 +1208,8 @@
     var title = _itemTitle(item) || item.type;
 
     // ── Page title ──
-    document.title = title + ' \u2014 Swappo';
+    // middleware.js already put name, price and place in the title: keep it.
+    if (/^Product\b/.test(document.title)) document.title = title + ' \u2014 Swappo';
 
     // ── Breadcrumb ──
     document.getElementById('breadcrumb-category').innerHTML =

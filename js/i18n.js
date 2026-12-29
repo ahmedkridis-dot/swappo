@@ -165,6 +165,7 @@ function setLanguage(lang) {
   currentLanguage = lang;
 
   try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+  _syncUrlLang(lang);
 
   document.documentElement.lang = lang;
   const isRTL = RTL_LANGUAGES.indexOf(lang) !== -1;
@@ -317,10 +318,30 @@ function injectLanguageSelectorCSS() {
 // INIT
 // ========================================
 
+// Each language has its own address (?lang=ar) so that Google can index it.
+function _langFromUrl() {
+  try {
+    const l = new URLSearchParams(location.search).get('lang');
+    return ['en', 'fr', 'ar', 'ur', 'ru'].indexOf(l) !== -1 ? l : null;
+  } catch (e) { return null; }
+}
+
+// Once the visitor picks another language, the address must stop forcing the
+// old one, or a reload would undo the choice.
+function _syncUrlLang(lang) {
+  const fromUrl = _langFromUrl();
+  if (!fromUrl || fromUrl === lang) return;
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete('lang');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  } catch (e) {}
+}
+
 function initI18n() {
   let savedLang = null;
   try { savedLang = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-  const initialLang = savedLang || 'en';
+  const initialLang = _langFromUrl() || savedLang || 'en';
   setLanguage(initialLang);
   createLanguageSelector();
 }

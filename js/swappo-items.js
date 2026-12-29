@@ -500,7 +500,7 @@
     const boxBadge = item.box_id
       ? '<div style="position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:0.03em;box-shadow:0 4px 10px rgba(16,185,129,0.35);display:inline-flex;align-items:center;gap:4px;">📦 BOX</div>'
       : '';
-    return '<div class="product-card"' + dataAttrs + ' data-href="' + href + '" onclick="if(!event.target.closest(\'.product-fav\'))window.location.href=this.dataset.href" style="cursor:pointer">' +
+    return '<div class="product-card"' + dataAttrs + ' data-href="' + href + '" onclick="if(!event.target.closest(\'.product-fav,a\'))window.location.href=this.dataset.href" style="cursor:pointer">' +
       '<div class="product-img" style="position:relative;">' +
         distBadge + boostBadge + (boostBadge && item.box_id ? boxBadge.replace('top:8px;left:8px;', 'top:36px;left:8px;') : boxBadge) +
         (photo ? '<img src="' + photo + '" alt="' + title + '" loading="lazy">' : '<div style="width:100%;height:100%;background:#F3F4F6;display:flex;align-items:center;justify-content:center;font-size:28px;">\u{1F4E6}</div>') +
@@ -513,7 +513,8 @@
         '</button>' +
       '</div>' +
       '<div class="product-info">' +
-        '<div class="product-brand">' + title + '</div>' +
+        // A real link: Google follows <a href>, never onclick.
+        '<div class="product-brand"><a href="' + href + '" style="color:inherit;text-decoration:none;">' + title + '</a></div>' +
         (conditionStr ? '<div class="product-details">' + conditionStr + '</div>' : '') +
         priceHTML +
         (locSafe ? '<div class="product-location" style="display:flex;align-items:center;gap:4px;font-size:0.72rem;color:#6B7280;margin-top:4px;font-weight:500;"><i class="fas fa-map-marker-alt" style="color:#09B1BA;font-size:0.7rem;"></i> ' + locSafe + '</div>' : '') +
