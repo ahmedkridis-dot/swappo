@@ -42,5 +42,34 @@ Table `studio_orders`, colonne `status`. Le parent reçoit un email aux étapes 
 
 Remplir `character_path` ou `video_path` **avant** de changer le statut, car l'email part au changement. Ne jamais mettre de photo ni de prénom d'enfant dans le dépôt, qui est public.
 
+## WhatsApp automatique
+Fonction `studio-whatsapp` (textes en 5 langues dans `texts.ts`), tables `studio_wa` et `studio_wa_log` (migration 065). À chaque changement de statut, la base l'appelle, comme pour les emails. Sans les secrets `WA_…`, rien ne part et tout continue par email.
+
+| Statut | Message au parent | Ce qu'il fait |
+|---|---|---|
+| `paid` | commande payée, bouton | accepte l'accord, signe avec son nom, envoie 3 à 5 photos → `photos` |
+| `character` | image du personnage, deux boutons | valide → `production`, ou décrit la retouche → `photos` |
+| `ready` | lien du film | regarde le film |
+
+- Le prénom, l'image et le film ne partent que vers le compte WhatsApp qui a donné l'accord. Une personne sans commande Studio ne reçoit jamais de réponse automatique.
+- Questions libres : Claude répond avec les seuls faits de la commande ; sinon un email part à contact@swappo.ae. Mots reconnus : STOP, SUPPRIMER (et leurs traductions).
+- `character_path` : JPG ou PNG de moins de 5 Mo (limite de WhatsApp).
+- Le texte d'accord est `consent` dans `texts.ts` ; s'il change, changer `CONSENT_VERSION` dans `index.ts`.
+- **Ce qui n'est pas automatique** : fabriquer le personnage et le film. Quelqu'un remplit `character_path` ou `video_path`, puis change le statut.
+
+Page d'essai : `/pages/studio-whatsapp.html#key=…` sur un aperçu Vercel. Elle joue toute la conversation sans téléphone, avec des images d'exemple.
+
+Déploiement : la fonction en ligne importe ce dossier depuis GitHub, à un commit précis (le dépôt est public). `supabase functions deploy studio-whatsapp --no-verify-jwt` fonctionne aussi.
+
+Brancher un numéro chez Meta :
+1. Sur developers.facebook.com, créer une application « Connect with customers through WhatsApp ». Un numéro de test est fourni ; ajouter les téléphones d'essai à sa liste de destinataires.
+2. Dans Business Settings, créer un utilisateur système (application et compte WhatsApp en « Full control »), puis son jeton permanent.
+3. Secrets Supabase : `WA_TOKEN`, `WA_PHONE_ID`, `WA_ACCOUNT_ID`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`.
+4. Webhook : adresse `/functions/v1/studio-whatsapp`, même `WA_VERIFY_TOKEN`, champ `messages`.
+5. Appeler la fonction avec `{ "action": "setup", "key": "…" }` : elle crée les modèles de messages chez Meta et donne leur état. Tant qu'un modèle n'est pas approuvé, le parent doit écrire le premier.
+6. Ajouter un moyen de paiement dans Meta avant les ventes : au-delà de 1 000 réponses par mois, elles ne sont plus livrées sans lui.
+
 ## Tests
+`deno test --no-lock --no-check --node-modules-dir=none -A supabase/tests/studio-whatsapp.test.ts`
+
 `deno test --no-lock --no-check --node-modules-dir=none -A supabase/tests/studio.test.ts`

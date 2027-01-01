@@ -837,7 +837,7 @@
     studio_l_name: "Prénom de l'enfant",
     studio_l_age: "Âge",
     studio_l_tel: "Votre numéro WhatsApp",
-    studio_l_tel_d: "Seulement si nous devons vous joindre au sujet du film.",
+    studio_l_tel_d: "Nous vous y écrivons pour les photos, le personnage et le film.",
     studio_sure_ok: "Vous validez le personnage avant que le film commence.",
     studio_sure_photos: "Les photos viennent après le paiement, et vous pouvez les supprimer depuis votre page privée.",
     studio_err_name: "Écrivez le prénom.",

@@ -827,7 +827,7 @@
     studio_l_name: "Child's first name",
     studio_l_age: "Age",
     studio_l_tel: "Your WhatsApp number",
-    studio_l_tel_d: "Only if we need to reach you about your film.",
+    studio_l_tel_d: "We write to you there for the photos, the character and the film.",
     studio_sure_ok: "You approve the character before the film starts.",
     studio_sure_photos: "The photos come after the payment, and you can delete them from your private page.",
     studio_err_name: "Enter the first name.",
