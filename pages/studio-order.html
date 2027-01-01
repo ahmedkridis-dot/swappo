@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="studio">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* swp-app-boot: inside the mobile app (Capacitor) only — full-screen viewport + app class before the first paint */(function(){try{var c=window.Capacitor,n=!!(c&&c.isNativePlatform&&c.isNativePlatform()),s=false;try{s=!/[?&]app=0/.test(location.search)&&(localStorage.getItem('swp_app_sim')==='1'||/[?&]app=1/.test(location.search))}catch(e){}if(n||s){var m=document.querySelector('meta[name="viewport"]');if(m&&!/viewport-fit/.test(m.content))m.content+=', viewport-fit=cover';var h=document.documentElement;h.classList.add('swp-app');if(n)h.classList.add('swp-native')}}catch(e){}})();</script>
+  <!-- Test version: remove noindex on pages/studio.html (and add the page to
+       api/sitemap.js and middleware.js) the day orders open. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Choose a film | Swappo Studio</title>
+  <meta name="description" content="Personalised 5 to 6 minute films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <link rel="canonical" href="https://www.swappo.ae/pages/studio-order.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swappo Studio">
+  <meta property="og:title" content="Choose a film | Swappo Studio">
+  <meta property="og:description" content="Personalised 5 to 6 minute films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <meta property="og:url" content="https://www.swappo.ae/pages/studio-order.html">
+  <meta property="og:image" content="https://www.swappo.ae/assets/studio/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#CF430A">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/x-icon" href="/assets/brand/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/swappo-logo-32.png">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/swappo-visual.css">
+  <link rel="stylesheet" href="/css/swappo-modern-2026.css">
+  <link rel="stylesheet" href="/css/landing-upgrade.css">
+  <link rel="stylesheet" href="/css/swappo-studio.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-[\w-]+-auth-token$/.test(k)&&localStorage.getItem(k)){document.documentElement.classList.add("swp-auth-in");return;}}document.documentElement.classList.add("swp-auth-out");}catch(e){}})();</script>
+</head>
+<body>
+  <a href="#main" class="skip-link" data-i18n="skip_to_content">Skip to content</a>
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="/pages/studio.html" class="site-logo">Swappo Studio</a>
+        <div class="navbar-actions">
+        </div>
+        <button class="navbar-toggle" aria-label="Open menu" data-i18n-aria-label="action_open_menu"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="st-order" id="main">
+    <div id="st-order">
+      <div id="st-top">
+        <button type="button" class="st-back" id="st-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span data-i18n="studio_back">Back</span></button>
+        <div class="st-progress" id="st-progress-box" role="img" aria-label="Step 1 of 3"><span id="st-progress"></span></div>
+      </div>
+
+      <section id="st-step-film">
+        <h1 data-i18n="studio_o1_title">Which film?</h1>
+        <p class="st-lead" data-i18n="studio_o1_lead">Choose one, or several to start a collection.</p>
+        <div class="st-films" id="st-pick"></div>
+        <p class="st-note" data-i18n="studio_films_note">The drawings are temporary posters for films in preparation.</p>
+      </section>
+
+      <section id="st-step-child" hidden>
+        <h1 data-i18n="studio_o2_title">Who is the hero?</h1>
+        <p class="st-lead" data-i18n="studio_o2_lead">No account, no password. The photos come later.</p>
+        <form id="st-child-form" class="st-narrow" novalidate>
+          <label class="form-label" for="st-kid" data-i18n="studio_l_name">Child's first name</label>
+          <input class="form-input" id="st-kid" type="text" maxlength="14" autocomplete="off" aria-describedby="st-e-kid">
+          <p class="st-err" id="st-e-kid" role="alert"></p>
+          <fieldset class="st-ages" aria-describedby="st-e-age"><legend class="form-label" data-i18n="studio_l_age">Age</legend><label><input type="radio" name="age" value="3">3</label><label><input type="radio" name="age" value="4">4</label><label><input type="radio" name="age" value="5">5</label><label><input type="radio" name="age" value="6">6</label><label><input type="radio" name="age" value="7">7</label><label><input type="radio" name="age" value="8">8</label><label><input type="radio" name="age" value="9">9</label><label><input type="radio" name="age" value="10">10</label><label><input type="radio" name="age" value="11">11</label><label><input type="radio" name="age" value="12">12</label></fieldset>
+          <p class="st-err" id="st-e-age" role="alert"></p>
+          <label class="form-label" for="st-tel" data-i18n="studio_l_tel">Your WhatsApp number</label>
+          <input class="form-input" id="st-tel" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="050 555 0142" aria-describedby="st-e-tel">
+          <p class="st-err" id="st-e-tel" role="alert"></p>
+          <button type="submit" hidden></button>
+        </form>
+        <div class="st-test st-narrow"><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type is sent or saved.</span></div>
+      </section>
+
+      <section id="st-step-receive" hidden>
+        <h1 data-i18n="studio_o3_title" style="margin-bottom:24px;">How would you like to receive it?</h1>
+        <fieldset class="st-formats" data-i18n-aria-label="studio_o3_title" aria-label="How would you like to receive it?">
+          <label><input type="radio" name="format" value="frame" checked><i class="fas fa-image" aria-hidden="true"></i><span><b data-i18n="studio_offer_frame">Film and framed poster</b><span data-i18n="studio_f_delivery">Framed and delivered to your home</span></span></label>
+          <label><input type="radio" name="format" value="qr"><i class="fas fa-qrcode" aria-hidden="true"></i><span><b data-i18n="studio_offer_qr">Film and QR code</b><span data-i18n="studio_f_whatsapp">Received on WhatsApp</span></span></label>
+        </fieldset>
+        <div class="st-sum" id="st-sum"></div>
+        <div class="st-test"><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type is sent or saved.</span></div>
+      </section>
+
+      <section id="st-step-done" hidden>
+        <div class="st-done">
+          <div>
+            <h1 id="st-done-title"></h1>
+            <p class="st-lead" data-i18n="studio_done_lead">With a real order, this is what would happen next on WhatsApp:</p>
+            <ol class="st-next">
+          <li><b data-i18n="studio_d1">A link for the photos</b><span data-i18n="studio_d1_d">Three photos and the consent to sign.</span></li>
+          <li><b data-i18n="studio_d2">The character</b><span data-i18n="studio_d2_d">You approve it or ask for a change.</span></li>
+          <li><b data-i18n="studio_d3">The film and its QR code</b><span data-i18n="studio_d3_d">Ready to watch and share.</span></li>
+          <li id="st-done-frame"><b data-i18n="studio_d4">The frame</b><span data-i18n="studio_d4_d">Delivered to your home, with the QR code on the poster.</span></li>
+            </ol>
+            <a href="/f/demo" class="btn-pill btn-pill-teal" data-i18n="studio_scan">Open the film, as after a scan</a>
+            <p style="margin:14px 0 0;"><a class="st-back" href="/pages/studio.html" data-i18n="studio_back_home">Back to the Studio</a></p>
+          </div>
+          <a class="st-frame" id="st-done-poster" href="/f/demo"></a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="st-dock"><button type="button" class="btn-pill btn-pill-teal" id="st-go">Choose a film to continue</button></div>
+
+  <script src="/js/source-tag.js" defer></script>
+  <script src="/js/platform.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/a11y-helpers.js" defer></script>
+  <script src="/js/cookie-consent.js" defer></script>
+  <script src="/js/app.js" defer></script>
+  <script src="/js/i18n/en.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/vendor/qrcode.min.js" defer></script>
+  <script src="/js/studio.js" defer></script>
+  <script src="/js/studio-switch.js" defer></script>
+  <script src="/js/app-shell.js" defer></script>
+  <script src="/js/register-sw.js" defer></script>
+</body>
+</html>

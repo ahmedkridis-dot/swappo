@@ -30,6 +30,10 @@
     {
       "source": "/i/:id",
       "destination": "/api/share?id=:id"
+    },
+    {
+      "source": "/f/:id",
+      "destination": "/pages/studio-film.html"
     }
   ]
 }
