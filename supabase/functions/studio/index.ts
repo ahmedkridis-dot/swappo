@@ -8,7 +8,7 @@
 //    supabase functions deploy studio --no-verify-jwt
 //
 //  POST { action, … }
-//    checkout       { films[], length, frame, kid, age, tel, lang, total } → { url }
+//    checkout       { films[], length, uhd, frame, kid, age, tel, lang, total } → { url }
 //    order          { token }                       → what the parent sees
 //    photo-urls     { token, consent, types[] }     → signed upload links
 //    photos-done    { token }
@@ -105,7 +105,7 @@ async function checkout(b: any) {
   if (LIVE && !OPEN) throw new Refused('closed', 503);
 
   const kid = String(b.kid ?? '').trim(), age = Number(b.age), tel = String(b.tel ?? '').replace(/\D/g, '');
-  const order = { films: b.films, length: b.length, frame: b.frame === true };
+  const order = { films: b.films, length: b.length, uhd: b.uhd === true, frame: b.frame === true };
   const total = CATALOG.total(order);
   if (total === null) throw new Refused('bad_order');
   if (!kid || [...kid].length > 14 || !Number.isInteger(age) || age < 3 || age > 12 || !/^\d{9,15}$/.test(tel)) throw new Refused('bad_child');
@@ -118,7 +118,7 @@ async function checkout(b: any) {
 
   const token = hex(24);
   const row: any = must(await db.from('studio_orders').insert({
-    token, length: order.length, with_frame: order.frame, kid_name: kid, kid_age: age, tel, lang, amount_aed: total, livemode: LIVE,
+    token, length: order.length, with_4k: order.uhd, with_frame: order.frame, kid_name: kid, kid_age: age, tel, lang, amount_aed: total, livemode: LIVE,
   }).select('id').single());
   must(await db.from('studio_films').insert(order.films.map((film: string) => ({ order_id: row.id, film, code: filmCode() }))));
 
@@ -130,7 +130,8 @@ async function checkout(b: any) {
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     line_items: [
-      line(`Swappo Studio: personalised film, ${len.minutes} minutes`, len.price),
+      line(`Swappo Studio: personalised film, ${len.minutes} minutes, HD`, len.price),
+      ...(order.uhd ? [line('4K version', CATALOG.price4k)] : []),
       ...(order.frame ? [line('Framed poster, delivered in the UAE', CATALOG.framePrice)] : []),
     ],
     locale: STRIPE_LOCALE[lang] ?? 'auto',
@@ -160,7 +161,7 @@ async function view(o: any) {
   }
   return {
     status: o.status, kid: o.kid_name, age: o.kid_age, tel: o.status === 'pending' ? o.tel : undefined,
-    length: o.length, frame: o.with_frame, total: o.amount_aed, test: !o.livemode,
+    length: o.length, uhd: o.with_4k, frame: o.with_frame, total: o.amount_aed, test: !o.livemode,
     consent: !!o.consent_at, photosDeleted: !!o.photos_deleted_at, character, note: o.character_note,
     films: films.map((f) => ({ film: f.film, code: ready && f.video_path ? f.code : null, enabled: f.enabled })),
   };

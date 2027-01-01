@@ -245,6 +245,15 @@ html.studio .form-input { min-height: 50px; font-size: 16px; }
 .st-formats .st-len-n { flex: none; min-width: 40px; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; text-align: center; color: var(--primary); }
 @media (max-width: 640px) { .st-formats--3 { grid-template-columns: 1fr; gap: 10px; } .st-formats--3 label { padding: 12px 16px; } }
 .st-minutes { margin: 4px 0 2px; font-size: 15px; font-weight: 600; color: var(--primary); }
+.st-option { display: flex; gap: 14px; align-items: center; margin: 0 0 24px; padding: 16px 18px; border: 1px solid #E5E7EB; border-radius: 16px; cursor: pointer; }
+.st-option input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.st-option > span { flex: 1; }
+.st-option b { display: block; font-size: 16px; }
+.st-option span span { display: block; font-size: 14px; line-height: 1.45; color: #666; }
+.st-option .st-option-price { flex: none; white-space: nowrap; }
+.st-option:has(:checked) { border-color: var(--primary); background: var(--primary-lighter); }
+html.studio .plans-grid.st-one { grid-template-columns: minmax(0, 440px); justify-content: center; }
+.st-frame-add + .st-frame-add { margin-top: 10px; }
 .st-frame-add { display: flex; gap: 10px; justify-content: center; align-items: baseline; margin: 28px auto 0; max-width: 640px; text-align: center; color: #444; line-height: 1.5; }
 .st-frame-add i { color: var(--primary); }
 

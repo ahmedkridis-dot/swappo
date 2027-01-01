@@ -1,5 +1,5 @@
 /* ============================================
-   Swappo Studio — films, lengths and prices. THE ONLY PLACE TO EDIT THEM.
+   Swappo Studio — films, lengths, options and prices. THE ONLY PLACE TO EDIT THEM.
 
    Read by the pages (script tag) and by the payment function
    (supabase/functions/studio imports this very file). After a price change:
@@ -14,12 +14,15 @@ globalThis.STUDIO_CATALOG = {
   // While false, prices carry the "trial price" label.
   pricesFinal: false,
 
-  // Prices in AED, per film.
+  // Prices in AED, per film in HD. onSale: true puts a length back in the shop:
+  // with two or more, the pages show the lengths again by themselves.
   lengths: [
-    { id: 'short',  minutes: 5,  price: 349 },
-    { id: 'medium', minutes: 10, price: 599 },
-    { id: 'long',   minutes: 15, price: 849 }
+    { id: 'short',  minutes: 5,  price: 199, onSale: true },
+    { id: 'medium', minutes: 10, price: 599, onSale: false },   // price to review first
+    { id: 'long',   minutes: 15, price: 849, onSale: false }    // price to review first
   ],
+  // Option: the HD film upscaled to 4K on request, in AED, per film.
+  price4k: 40,
   // Framed poster with home delivery in the UAE, in AED, per film.
   framePrice: 149,
 
@@ -35,15 +38,17 @@ globalThis.STUDIO_CATALOG = {
   ],
   maxFilms: 5,
 
+  sold: function () { return this.lengths.filter(function (l) { return l.onSale; }); },
+
   // Total in AED, or null when something in the order does not exist.
   total: function (order) {
     var self = this;
-    var len = this.lengths.filter(function (l) { return l.id === order.length; })[0];
+    var len = this.sold().filter(function (l) { return l.id === order.length; })[0];
     var films = Array.isArray(order.films) ? order.films : [];
     var known = films.every(function (id, i) {
       return films.indexOf(id) === i && self.films.some(function (f) { return f.id === id; });
     });
     if (!len || !known || !films.length || films.length > this.maxFilms) return null;
-    return films.length * (len.price + (order.frame ? this.framePrice : 0));
+    return films.length * (len.price + (order.uhd ? this.price4k : 0) + (order.frame ? this.framePrice : 0));
   }
 };

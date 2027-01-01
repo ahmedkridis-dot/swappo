@@ -53,7 +53,7 @@
   function demo(action, b) {
     var o = load() || sample();
     if (action === 'checkout') {
-      save({ status: 'paid', kid: b.kid, age: b.age, tel: b.tel, length: b.length, frame: b.frame, total: b.total,
+      save({ status: 'paid', kid: b.kid, age: b.age, tel: b.tel, length: b.length, uhd: b.uhd, frame: b.frame, total: b.total,
         films: b.films.map(function (id) { return { film: id, enabled: true }; }) });
       return Promise.resolve({ url: '/pages/studio-track.html?o=demo' });
     }

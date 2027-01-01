@@ -11,6 +11,7 @@
   var FILMS = C.films.map(function (f) {
     return { id: f.id, season: f.season, art: f.poster ? '<img src="' + f.poster + '" alt="" loading="lazy">' : '' };
   });
+  var LENGTHS = C.sold();
   var EXCERPT = FILMS[C.films.findIndex(function (f) { return f.excerpt; })] || FILMS[0];   // the film of the 10-second excerpt
 
   var $ = function (id) { return document.getElementById(id); };
@@ -50,23 +51,30 @@
     var p = $('st-poster');
     if (p) p.innerHTML = poster(EXCERPT, demoKid());
     var plans = $('st-lengths');
-    if (plans) plans.innerHTML = C.lengths.map(function (l) {
-      return '<div class="plan-card"><div class="plan-name">' + esc(tr('studio_len_' + l.id)) + '</div>' +
-        '<div class="st-minutes">' + esc(minutes(l)) + '</div>' +
-        '<div class="plan-price"><span>' + l.price + '</span> <span class="currency">AED</span>' + (C.pricesFinal ? '' : ' <small>' + esc(tr('studio_test_price')) + '</small>') + '</div>' +
-        '<ul class="plan-features">' + ['studio_len_' + l.id + '_d', 'studio_f_whatsapp', 'studio_f_qr'].map(function (k) {
-          return '<li><i class="fas fa-check" aria-hidden="true"></i> <span>' + esc(tr(k)) + '</span></li>';
-        }).join('') + '</ul><a href="/pages/studio-order.html?length=' + l.id + '" class="plan-cta">' + esc(tr('studio_choose')) + '</a></div>';
-    }).join('');
+    if (plans) {
+      var one = LENGTHS.length < 2;
+      $('st-offers-title').textContent = !one ? tr('studio_len_title') : fill('studio_q_title', { min: minutes(LENGTHS[0]) });
+      plans.classList.toggle('st-one', one);
+      plans.innerHTML = LENGTHS.map(function (l) {
+        return '<div class="plan-card"><div class="plan-name">' + esc(one ? minutes(l) : tr('studio_len_' + l.id)) + '</div>' +
+          '<div class="st-minutes">' + (one ? '' : esc(minutes(l)) + ' · ') + 'HD</div>' +
+          '<div class="plan-price"><span>' + l.price + '</span> <span class="currency">AED</span>' + (C.pricesFinal ? '' : ' <small>' + esc(tr('studio_test_price')) + '</small>') + '</div>' +
+          '<ul class="plan-features">' + ['studio_q_hd_d', 'studio_f_whatsapp', 'studio_f_qr'].map(function (k) {
+            return '<li><i class="fas fa-check" aria-hidden="true"></i> <span>' + esc(tr(k)) + '</span></li>';
+          }).join('') + '</ul><a href="/pages/studio-order.html?length=' + l.id + '" class="plan-cta">' + esc(tr('studio_choose')) + '</a></div>';
+      }).join('');
+    }
     document.querySelectorAll('[data-demo-only]').forEach(function (el) {
       el.hidden = !API.demo && !API.test;
       if (API.test) el.querySelector('span').textContent = tr('studio_card_note');
     });
+    document.querySelectorAll('[data-4k-short]').forEach(function (el) { el.textContent = '+ ' + C.price4k + ' AED'; });
+    document.querySelectorAll('[data-4k-price]').forEach(function (el) { el.textContent = fill('studio_4k_add', { n: C.price4k }); });
     document.querySelectorAll('[data-frame-price]').forEach(function (el) { el.textContent = fill('studio_frame_add', { n: C.framePrice }); });
   }
 
   // ── Order ──
-  var order = { films: [], length: C.lengths[0].id, kid: '', age: '', tel: '', frame: true }, busy = false;
+  var order = { films: [], length: LENGTHS[0].id, uhd: false, kid: '', age: '', tel: '', frame: true }, busy = false;
   var STEPS = ['film', 'child', 'receive'];
   function stepNow() { var s = location.hash.slice(1); return STEPS.indexOf(s) === -1 ? 'film' : s; }
   function allowed(step) {
@@ -74,6 +82,7 @@
     if (step === 'receive' && !(order.kid && order.age && order.tel)) return 'child';
     return step;
   }
+  function chooseLength(id) { if (LENGTHS.some(function (l) { return l.id === id; })) order.length = id; }   // only if it is still sold
   function renderOrder() {
     if (!$('st-order')) return;
     var step = allowed(stepNow()), n = STEPS.indexOf(step), count = order.films.length;
@@ -85,8 +94,10 @@
     $('st-pick').innerHTML = FILMS.map(function (f) {
       return '<button type="button" class="product-card" data-film="' + f.id + '" aria-pressed="' + (order.films.indexOf(f.id) !== -1) + '">' + cardInner(f, order.kid || demoKid(f)) + '</button>';
     }).join('');
-    $('st-lengths-pick').innerHTML = C.lengths.map(function (l) {
-      return '<label><input type="radio" name="length" value="' + l.id + '"' + (l.id === order.length ? ' checked' : '') + '><b class="st-len-n">' + l.minutes + '</b><span><b>' +
+    var len = LENGTHS.filter(function (l) { return l.id === order.length; })[0];
+    $('st-length-box').hidden = LENGTHS.length < 2;
+    $('st-lengths-pick').innerHTML = LENGTHS.map(function (l) {
+      return '<label><input type="radio" name="length" value="' + l.id + '"' + (l === len ? ' checked' : '') + '><b class="st-len-n">' + l.minutes + '</b><span><b>' +
         esc(tr('studio_len_' + l.id)) + '</b><span>' + l.price + ' AED</span></span></label>';
     }).join('');
 
@@ -96,10 +107,10 @@
       : fill(API.demo ? 'studio_pay_test' : 'studio_pay', { n: total });
 
     if (step === 'receive') {
-      var len = C.lengths.filter(function (l) { return l.id === order.length; })[0];
       $('st-sum').innerHTML = order.films.map(function (id) {
-        return '<div class="st-sum-row"><span>' + title(film(id), order.kid) + ' · ' + esc(minutes(len)) + '</span><span>' + len.price + ' AED</span></div>';
+        return '<div class="st-sum-row"><span>' + title(film(id), order.kid) + ' · ' + esc(minutes(len)) + ' · HD</span><span>' + len.price + ' AED</span></div>';
       }).join('') +
+        (order.uhd ? '<div class="st-sum-row"><span>' + esc(tr('studio_4k')) + (count > 1 ? ' × ' + count : '') + '</span><span>' + C.price4k * count + ' AED</span></div>' : '') +
         (order.frame ? '<div class="st-sum-row"><span>' + esc(tr('studio_frame_line')) + (count > 1 ? ' × ' + count : '') + '</span><span>' + C.framePrice * count + ' AED</span></div>' : '') +
         '<div class="st-sum-row"><span>' + esc(tr('studio_total')) + (C.pricesFinal ? '' : ' (' + esc(tr('studio_test_price')) + ')') + '</span><span>' + total + ' AED</span></div>';
     }
@@ -109,7 +120,7 @@
     if (busy) return;
     busy = true; err('st-e-pay', ''); renderOrder();
     API.call('checkout', {
-      films: order.films, length: order.length, frame: order.frame, kid: order.kid, age: Number(order.age), tel: order.tel,
+      films: order.films, length: order.length, uhd: order.uhd, frame: order.frame, kid: order.kid, age: Number(order.age), tel: order.tel,
       total: C.total(order), lang: typeof getCurrentLang === 'function' ? getCurrentLang() : 'en', origin: location.origin
     }).then(function (r) { location.href = r.url; }, function (e) {
       busy = false; renderOrder(); err('st-e-pay', REASONS[e.code] || 'studio_x_net');
@@ -139,12 +150,13 @@
     if (!$('st-order')) return;
     var q = new URLSearchParams(location.search);
     if (film(q.get('film'))) order.films = [q.get('film')];
-    if (C.lengths.some(function (l) { return l.id === q.get('length'); })) order.length = q.get('length');
+    chooseLength(q.get('length'));
     if (q.get('format') === 'qr') setFrame(false);
     // Back from a payment that was not finished: everything is still there.
     if (q.get('resume')) API.call('order', { token: q.get('resume') }).then(function (o) {
       if (o.status !== 'pending') { location.replace('/pages/studio-track.html?o=' + encodeURIComponent(q.get('resume'))); return; }
-      order = { films: o.films.map(function (f) { return f.film; }), length: o.length, kid: o.kid, age: String(o.age), tel: o.tel };
+      order.films = o.films.map(function (f) { return f.film; }); order.kid = o.kid; order.age = String(o.age); order.tel = o.tel;
+      chooseLength(o.length); order.uhd = $('st-4k').checked = !!o.uhd;
       setFrame(o.frame);
       $('st-kid').value = o.kid; $('st-tel').value = o.tel;
       var a = document.querySelector('input[name="age"][value="' + Number(o.age) + '"]'); if (a) a.checked = true;
@@ -164,9 +176,11 @@
       r.addEventListener('change', function () { order.frame = r.value === 'frame'; renderOrder(); });
     });
     $('st-lengths-pick').addEventListener('change', function (e) {
-      order.length = e.target.value; renderOrder();
+      chooseLength(e.target.value); renderOrder();
       document.querySelector('input[name="length"]:checked').focus({ preventScroll: true });
     });
+    $('st-4k').checked = false;
+    $('st-4k').addEventListener('change', function () { order.uhd = this.checked; renderOrder(); });
     $('st-go').addEventListener('click', next);
     $('st-child-form').addEventListener('submit', function (e) { e.preventDefault(); next(); });
     $('st-kid').addEventListener('input', function () { err('st-e-kid', ''); });

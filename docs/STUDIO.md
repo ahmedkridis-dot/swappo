@@ -3,7 +3,8 @@
 Films personnalisés vendus par Swappo. Pages : `pages/studio.html`, `studio-order.html`, `studio-track.html` (page privée du parent) et `/f/<code>` (page ouverte par le QR code, adresse imprimée : elle ne change jamais).
 
 ## Où changer quoi
-- **Films, durées, prix** : `js/studio-catalog.js`, lu par les pages et par la fonction de paiement. Après un changement de prix : `VERSION` dans `sw.js`, mise en ligne, puis redéploiement de la fonction `studio`.
+- **Films, durées, option 4K, prix** : `js/studio-catalog.js`, lu par les pages et par la fonction de paiement. Après un changement de prix : `VERSION` dans `sw.js`, mise en ligne, puis redéploiement de la fonction `studio`.
+- **4K** : agrandie à partir du film HD, seulement si `with_4k` est vrai sur la commande.
 - **Affiche d'un film** : image dans `assets/studio/`, puis `poster: '/assets/studio/…'` dans le catalogue.
 - **Couleur** : haut de `css/swappo-studio.css`. Violet nuit par défaut ; `class="studio studio-orange"` remet l'orange. `?tone=orange` et `?tone=violet` servent à comparer.
 - **Textes** : clés `studio_*` dans `js/i18n/*.js`. Le texte de l'accord parental est `studio_t_consent` ; s'il change, changer aussi `CONSENT_VERSION` dans `js/studio-track.js` et dans `supabase/functions/studio/index.ts`.
@@ -15,7 +16,7 @@ Films personnalisés vendus par Swappo. Pages : `pages/studio.html`, `studio-ord
 
 ## Mise en service, dans cet ordre
 Chaque étape touche la production : il faut l'accord d'Ahmed.
-1. Appliquer `supabase/migrations/063_studio_orders.sql`.
+1. Appliquer `supabase/migrations/063_studio_orders.sql` (fait le 1er janvier 2027), puis `064_studio_4k.sql` (pas encore fait).
 2. Déployer la fonction : `supabase functions deploy studio --no-verify-jwt`.
 3. Essai sans argent réel : secret `STUDIO_STRIPE_KEY` = clé **de test** Stripe, endpoint Stripe de test vers `/functions/v1/studio` (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `charge.refunded`), secret `STUDIO_WEBHOOK_SECRET`. Passer `sales: 'open'` dans le catalogue sur la branche de test et payer avec 4242 4242 4242 4242.
 4. Ventes réelles : même endpoint en mode réel, nouveau `STUDIO_WEBHOOK_SECRET`, retirer `STUDIO_STRIPE_KEY` (la clé de Swappo Pro est alors utilisée) et mettre `STUDIO_OPEN=1` dans les secrets de la fonction. Sans ce dernier, elle refuse tout paiement réel.

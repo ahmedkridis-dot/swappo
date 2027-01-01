@@ -54,6 +54,6 @@ export function teamMailFor(o: any) {
   return {
     to: ['contact@swappo.ae'],
     subject: `Studio${o.livemode ? '' : ' (test)'} : ${what[o.status]}`,
-    html: `<p>${what[o.status]}.</p><p>Commande ${esc(o.id)}<br>${esc(o.length)}, ${o.with_frame ? 'avec cadre' : 'sans cadre'}, ${esc(o.amount_aed)} AED</p>`,
+    html: `<p>${what[o.status]}.</p><p>Commande ${esc(o.id)}<br>${esc(o.length)}, ${o.with_4k ? '4K' : 'HD'}, ${o.with_frame ? 'avec cadre' : 'sans cadre'}, ${esc(o.amount_aed)} AED</p>`,
   };
 }

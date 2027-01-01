@@ -80,14 +80,14 @@ const is = (a: unknown, b: unknown, m = '') => { if (JSON.stringify(a) !== JSON.
 
 const C = (globalThis as any).STUDIO_CATALOG;
 const [f1, f2] = C.films.map((f: any) => f.id);
-const good = { action: 'checkout', films: [f1, f2], length: 'medium', frame: true, kid: 'ريان', age: 6, tel: '050 555 0142', lang: 'ar', total: 2 * (C.lengths[1].price + C.framePrice) };
+const good = { action: 'checkout', films: [f1, f2], length: 'short', uhd: true, frame: true, kid: 'ريان', age: 6, tel: '050 555 0142', lang: 'ar', total: 2 * (C.lengths[0].price + C.price4k + C.framePrice) };
 const order = () => db.studio_orders[0];
 let token: string;
 
 Deno.test('a wrong order never reaches Stripe', async () => {
   for (const [patch, code] of [
     [{ total: 1 }, 'price_changed'], [{ films: ['nope'] }, 'bad_order'], [{ films: [f1, f1] }, 'bad_order'], [{ films: [] }, 'bad_order'],
-    [{ length: 'constructor' }, 'bad_order'], [{ kid: '' }, 'bad_child'], [{ age: 2 }, 'bad_child'], [{ tel: '12' }, 'bad_child'],
+    [{ length: 'constructor' }, 'bad_order'], [{ length: 'medium' }, 'bad_order'], [{ kid: '' }, 'bad_child'], [{ age: 2 }, 'bad_child'], [{ tel: '12' }, 'bad_child'],
   ] as any) is((await call({ ...good, ...patch })).error, code, JSON.stringify(patch));
   is(db.studio_orders.length, 0); is(Object.keys(sessions).length, 0);
   is((await call({ action: 'toString' })).error, 'unknown_action');
@@ -96,8 +96,9 @@ Deno.test('a wrong order never reaches Stripe', async () => {
 Deno.test('checkout charges the catalogue price, without the first name', async () => {
   const r = await call({ ...good, origin: 'https://evil.example' });
   is(r.url, 'https://checkout.stripe.com/cs_1');
-  is(lastSession.get('line_items[0][price_data][unit_amount]'), String(C.lengths[1].price * 100));
-  is(lastSession.get('line_items[1][quantity]'), '2');
+  is(lastSession.get('line_items[0][price_data][unit_amount]'), String(C.lengths[0].price * 100));
+  is(lastSession.get('line_items[1][price_data][unit_amount]'), String(C.price4k * 100));
+  is(lastSession.get('line_items[2][quantity]'), '2'); is(order().with_4k, true);
   is(lastSession.get('shipping_address_collection[allowed_countries][0]'), 'AE');
   is(decodeURIComponent(lastSession.toString()).includes('ريان'), false);
   is(lastSession.get('success_url')!.startsWith('https://www.swappo.ae/pages/studio-track.html'), true);

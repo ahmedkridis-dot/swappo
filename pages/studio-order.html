@@ -8,12 +8,12 @@
        api/sitemap.js and middleware.js) the day orders open. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Choose a film | Swappo Studio</title>
-  <meta name="description" content="Personalised films of 5, 10 or 15 minutes where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <meta name="description" content="Personalised films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
   <link rel="canonical" href="https://www.swappo.ae/pages/studio-order.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swappo Studio">
   <meta property="og:title" content="Choose a film | Swappo Studio">
-  <meta property="og:description" content="Personalised films of 5, 10 or 15 minutes where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <meta property="og:description" content="Personalised films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
   <meta property="og:url" content="https://www.swappo.ae/pages/studio-order.html">
   <meta property="og:image" content="https://www.swappo.ae/assets/studio/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -77,13 +77,16 @@
       </section>
 
       <section id="st-step-receive" hidden>
-        <h1 data-i18n="studio_o3_len" style="margin-bottom:24px;">Which length?</h1>
-        <fieldset class="st-formats st-formats--3" id="st-lengths-pick" data-i18n-aria-label="studio_o3_len" aria-label="Which length?"></fieldset>
-        <h2 class="st-h2" data-i18n="studio_o3_title">How would you like to receive it?</h2>
+        <h1 data-i18n="studio_o3_title" style="margin-bottom:24px;">How would you like to receive it?</h1>
         <fieldset class="st-formats" data-i18n-aria-label="studio_o3_title" aria-label="How would you like to receive it?">
           <label><input type="radio" name="format" value="frame" checked><i class="fas fa-image" aria-hidden="true"></i><span><b data-i18n="studio_offer_frame">Film and framed poster</b><span data-i18n="studio_f_delivery">Framed and delivered to your home</span></span></label>
           <label><input type="radio" name="format" value="qr"><i class="fas fa-qrcode" aria-hidden="true"></i><span><b data-i18n="studio_offer_qr">Film and QR code</b><span data-i18n="studio_f_whatsapp">A private link, received by email</span></span></label>
         </fieldset>
+        <div id="st-length-box" hidden>
+          <h2 class="st-h2" data-i18n="studio_o3_len">Which length?</h2>
+          <fieldset class="st-formats st-formats--3" id="st-lengths-pick" data-i18n-aria-label="studio_o3_len" aria-label="Which length?"></fieldset>
+        </div>
+        <label class="st-option"><input type="checkbox" id="st-4k" autocomplete="off"><span><b data-i18n="studio_4k">4K version, on request</b><span data-i18n="studio_4k_d">More detail on a large 4K TV. Your film is delivered in HD by default.</span></span><b class="st-option-price"><bdi dir="ltr" data-4k-short></bdi></b></label>
         <div class="st-sum" id="st-sum"></div>
         <p class="st-err" id="st-e-pay" role="alert"></p>
         <p class="st-note"><i class="fas fa-lock" aria-hidden="true"></i> <span data-i18n="studio_pay_safe">Secure card payment with Stripe. Swappo never sees your card number.</span> <a href="/pages/terms.html" data-i18n="footer_terms">Terms of use</a></p>
