@@ -6,6 +6,8 @@ Films personnalisés vendus par Swappo. Pages : `pages/studio.html`, `studio-ord
 - **Films, durées, option 4K, prix** : `js/studio-catalog.js`, lu par les pages et par la fonction de paiement. Après un changement de prix : `VERSION` dans `sw.js`, mise en ligne, puis redéploiement de la fonction `studio`.
 - **4K** : agrandie à partir du film HD, seulement si `with_4k` est vrai sur la commande.
 - **Affiche d'un film** : image dans `assets/studio/`, puis `poster: '/assets/studio/…'` dans le catalogue.
+- **Affiche imprimée** : même image (ou `print:`, au format 2:3, si celle de la carte est différente). Titre en deux lignes : `studio_p_<id>` dans les 5 langues. Le prénom du client et le petit QR code en bas à droite sont posés par `poster()` dans `js/studio.js`.
+- **Images du cadre** : `room-near.webp` et `room-wall.webp`, rendues dans Blender avec une feuille blanche ; l'affiche est posée dessus. Changer de cadre = refaire ces deux images avec le cadre réellement livré (script : `/mnt/project-files/swappo-studio/cadre-3d/`).
 - **Couleur** : haut de `css/swappo-studio.css`. Violet nuit par défaut ; `class="studio studio-orange"` remet l'orange. `?tone=orange` et `?tone=violet` servent à comparer.
 - **Textes** : clés `studio_*` dans `js/i18n/*.js`. Le texte de l'accord parental est `studio_t_consent` ; s'il change, changer aussi `CONSENT_VERSION` dans `js/studio-track.js` et dans `supabase/functions/studio/index.ts`.
 

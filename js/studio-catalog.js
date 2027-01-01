@@ -28,13 +28,15 @@ globalThis.STUDIO_CATALOG = {
 
   // Titles and summaries: studio_film_<id> and studio_film_<id>_d in js/i18n/*.js.
   // poster: an image in /assets/studio/ — without it a plain colour is shown.
+  // print: the 2:3 picture of the printed poster, when it differs from the card.
+  // Titles printed on the poster: studio_p_<id> (two lines, separated by |).
   // season: shown apart, with its label; remove the film from the list off season.
   films: [
     { id: 'key', poster: '/assets/studio/key.webp' },
     { id: 'guardian', poster: '/assets/studio/guardian.webp' },
     { id: 'moon', poster: '/assets/studio/moon.webp' },
     { id: 'dino', poster: '/assets/studio/dino.webp' },
-    { id: 'lanterns', season: 'ramadan', poster: '/assets/studio/lanterns.webp', excerpt: true }
+    { id: 'lanterns', season: 'ramadan', poster: '/assets/studio/lanterns.webp', print: '/assets/studio/lanterns-poster.webp', excerpt: true }
   ],
   maxFilms: 5,
 

@@ -8,8 +8,9 @@
 
   var C = window.STUDIO_CATALOG, API = window.StudioAPI;
 
+  function img(src) { return src ? '<img src="' + src + '" alt="" loading="lazy">' : ''; }
   var FILMS = C.films.map(function (f) {
-    return { id: f.id, season: f.season, art: f.poster ? '<img src="' + f.poster + '" alt="" loading="lazy">' : '' };
+    return { id: f.id, season: f.season, art: img(f.poster), print: img(f.print || f.poster) };
   });
   var LENGTHS = C.sold();
   var EXCERPT = FILMS[C.films.findIndex(function (f) { return f.excerpt; })] || FILMS[0];   // the film of the 10-second excerpt
@@ -33,9 +34,25 @@
     return q;
   }
   function qr(code) { return typeof qrcode === 'function' ? qrOf(code).createSvgTag({ cellSize: 4, margin: 0, scalable: true }) : ''; }
+  // The printed poster: the child's name and the title of the film at the top, a
+  // small QR code at the bottom right. Everything scales with the poster's width.
+  var WIDTH = { key: .8, guardian: .43, moon: .98, dino: .4, lanterns: .8 }, CAP = { key: 9, guardian: 15, moon: 9.5, dino: 18, lanterns: 9 };
   function poster(f, kid, code) {
-    return '<span class="st-poster"><span class="st-poster-art">' + f.art + '</span><span class="st-poster-foot"><span><strong>' + title(f, kid) + '</strong><small>' +
-      fill('studio_starring', { name: '<bdi>' + esc(kid) + '</bdi>' }) + '</small></span><span class="st-qr">' + qr(code) + '</span></span></span>';
+    var lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'en';
+    function size(text, cap) {                 // widest letter size that keeps the line on the poster
+      var w = lang === 'ar' || lang === 'ur' ? .47 : lang === 'ru' && f.id !== 'dino' ? .66 : WIDTH[f.id] || .6;
+      return Math.min(cap, 86 / (text.length * w)).toFixed(2) + 'cqw';
+    }
+    var cap = lang === 'ar' || lang === 'ur' ? 15 : CAP[f.id] || 10, lines = tr('studio_p_' + f.id).split('|');
+    var by = fill('studio_p_in', { name: kid });
+    return '<span class="st-poster st-poster--' + esc(f.id) + '">' + (f.print || '') +
+      '<span class="st-poster-title"><small style="font-size:' + size(by, cap * .42) + '">' + fill('studio_p_in', { name: '<bdi>' + esc(kid) + '</bdi>' }) + '</small>' +
+      (f.print ? lines : []).map(function (l, i) { return '<b style="font-size:' + size(l, i || lines.length < 2 ? cap : cap * .72) + '">' + esc(l) + '</b>'; }).join('') +
+      '</span><span class="st-qr">' + qr(code) + '</span></span>';
+  }
+  // The framed poster, close up ('near') or on the wall of a child's room ('wall').
+  function room(view, f, kid) {
+    return '<span class="st-room st-room--' + view + '"><span><img src="/assets/studio/room-' + view + '.webp" alt="" loading="lazy"><span class="st-hung">' + poster(f, kid) + '</span></span></span>';
   }
   function cardInner(f, kid) {
     return '<span class="product-img">' + f.art + '<span class="st-tag' + (f.season ? ' st-tag--season' : '') + '">' + esc(tr(f.season ? 'studio_season_' + f.season : 'studio_in_prep')) + '</span></span>' +
@@ -49,7 +66,7 @@
       return '<a class="product-card" href="/pages/studio-order.html?film=' + f.id + '">' + cardInner(f, demoKid(f)) + '</a>';
     }).join('');
     var p = $('st-poster');
-    if (p) p.innerHTML = poster(EXCERPT, demoKid());
+    if (p) p.innerHTML = room('wall', EXCERPT, demoKid());
     var plans = $('st-lengths');
     if (plans) {
       var one = LENGTHS.length < 2;
@@ -107,6 +124,7 @@
       : fill(API.demo ? 'studio_pay_test' : 'studio_pay', { n: total });
 
     if (step === 'receive') {
+      renderReceive();
       $('st-sum').innerHTML = order.films.map(function (id) {
         return '<div class="st-sum-row"><span>' + title(film(id), order.kid) + ' · ' + esc(minutes(len)) + ' · HD</span><span>' + len.price + ' AED</span></div>';
       }).join('') +
@@ -114,6 +132,25 @@
         (order.frame ? '<div class="st-sum-row"><span>' + esc(tr('studio_frame_line')) + (count > 1 ? ' × ' + count : '') + '</span><span>' + C.framePrice * count + ' AED</span></div>' : '') +
         '<div class="st-sum-row"><span>' + esc(tr('studio_total')) + (C.pricesFinal ? '' : ' (' + esc(tr('studio_test_price')) + ')') + '</span><span>' + total + ' AED</span></div>';
     }
+  }
+  // What the parent gets, shown with the film they chose and the child's name.
+  var onWall = '';
+  function renderReceive() {
+    [false, true].forEach(function (framed) {      // the full price of each choice
+      $(framed ? 'st-recv-p1' : 'st-recv-p0').textContent = C.total({ films: order.films, length: order.length, uhd: order.uhd, frame: framed }) + ' AED';
+    });
+    if (order.films.indexOf(onWall) === -1) onWall = order.films[0];
+    var f = film(onWall), key = [onWall, order.kid, order.films.join(), typeof getCurrentLang === 'function' ? getCurrentLang() : ''].join('|');
+    if ($('st-recv-room').getAttribute('data-for') === key) return;
+    $('st-recv-room').setAttribute('data-for', key);
+    $('st-recv-qr').innerHTML = '<span class="st-qr">' + qr() + '</span>';
+    $('st-recv-room').innerHTML = ['near', 'wall'].map(function (v) {
+      return '<span class="st-shot">' + room(v, f, order.kid) + '<span>' + esc(tr('studio_recv_' + v)) + '</span></span>';
+    }).join('');
+    $('st-recv-ex').innerHTML = fill('studio_recv_ex', { name: '<bdi>' + esc(order.kid) + '</bdi>' });
+    $('st-recv-films').innerHTML = order.films.length < 2 ? '' : order.films.map(function (id) {
+      return '<button type="button" data-onwall="' + id + '" aria-pressed="' + (id === onWall) + '">' + title(film(id), order.kid) + '</button>';
+    }).join('');
   }
   var REASONS = { closed: 'studio_x_closed', not_configured: 'studio_x_closed', price_changed: 'studio_x_price', too_many: 'studio_x_many' };
   function pay() {
@@ -178,6 +215,12 @@
     $('st-lengths-pick').addEventListener('change', function (e) {
       chooseLength(e.target.value); renderOrder();
       document.querySelector('input[name="length"]:checked').focus({ preventScroll: true });
+    });
+    $('st-recv-films').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-onwall]');
+      if (!b) return;
+      onWall = b.getAttribute('data-onwall'); setFrame(true); renderOrder();
+      document.querySelector('[data-onwall="' + onWall + '"]').focus({ preventScroll: true });
     });
     $('st-4k').checked = false;
     $('st-4k').addEventListener('change', function () { order.uhd = this.checked; renderOrder(); });

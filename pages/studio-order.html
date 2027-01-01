@@ -69,7 +69,8 @@
           <fieldset class="st-ages" aria-describedby="st-e-age"><legend class="form-label" data-i18n="studio_l_age">Age</legend><label><input type="radio" name="age" value="3">3</label><label><input type="radio" name="age" value="4">4</label><label><input type="radio" name="age" value="5">5</label><label><input type="radio" name="age" value="6">6</label><label><input type="radio" name="age" value="7">7</label><label><input type="radio" name="age" value="8">8</label><label><input type="radio" name="age" value="9">9</label><label><input type="radio" name="age" value="10">10</label><label><input type="radio" name="age" value="11">11</label><label><input type="radio" name="age" value="12">12</label></fieldset>
           <p class="st-err" id="st-e-age" role="alert"></p>
           <label class="form-label" for="st-tel" data-i18n="studio_l_tel">Your WhatsApp number</label>
-          <input class="form-input" id="st-tel" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="050 555 0142" aria-describedby="st-e-tel">
+          <input class="form-input" id="st-tel" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="050 555 0142" aria-describedby="st-h-tel st-e-tel">
+          <p class="st-hint" id="st-h-tel" data-i18n="studio_l_tel_d">Only if we need to reach you about your film.</p>
           <p class="st-err" id="st-e-tel" role="alert"></p>
           <button type="submit" hidden></button>
         </form>
@@ -78,9 +79,14 @@
 
       <section id="st-step-receive" hidden>
         <h1 data-i18n="studio_o3_title" style="margin-bottom:24px;">How would you like to receive it?</h1>
-        <fieldset class="st-formats" data-i18n-aria-label="studio_o3_title" aria-label="How would you like to receive it?">
-          <label><input type="radio" name="format" value="qr" checked><i class="fas fa-qrcode" aria-hidden="true"></i><span><b data-i18n="studio_offer_qr">Film and QR code</b><span data-i18n="studio_f_whatsapp">A private link, received by email</span></span></label>
-          <label><input type="radio" name="format" value="frame"><i class="fas fa-image" aria-hidden="true"></i><span><b data-i18n="studio_offer_frame">Film and framed poster</b><span data-i18n="studio_f_delivery">Framed and delivered to your home</span></span></label>
+        <fieldset class="st-recv" data-i18n-aria-label="studio_o3_title" aria-label="How would you like to receive it?">
+          <div class="st-recv-card">
+            <label class="st-recv-qr"><input type="radio" name="format" value="qr" checked><span id="st-recv-qr" aria-hidden="true"></span><span class="st-recv-text"><b><span data-i18n="studio_offer_qr">Film and QR code</span> <bdi dir="ltr" id="st-recv-p0"></bdi></b><span data-i18n="studio_recv_qr_d">A private link and this QR code, by email. Scan it and the film opens.</span></span></label>
+          </div>
+          <div class="st-recv-card">
+            <label><input type="radio" name="format" value="frame"><span class="st-recv-text"><b><span data-i18n="studio_offer_frame">Film and framed poster</span> <bdi dir="ltr" id="st-recv-p1"></bdi></b><span data-i18n="studio_recv_frame_d">The film and its QR code, plus the framed poster, delivered to your home.</span></span><span id="st-recv-room"></span><span class="st-recv-ex" id="st-recv-ex"></span></label>
+            <div class="st-recv-films" id="st-recv-films"></div>
+          </div>
         </fieldset>
         <div id="st-length-box" hidden>
           <h2 class="st-h2" data-i18n="studio_o3_len">Which length?</h2>
@@ -89,6 +95,7 @@
         <label class="st-option"><input type="checkbox" id="st-4k" autocomplete="off"><span><b data-i18n="studio_4k">4K version, on request</b><span data-i18n="studio_4k_d">More detail on a large 4K TV. Your film is delivered in HD by default.</span></span><b class="st-option-price"><bdi dir="ltr" data-4k-short></bdi></b></label>
         <div class="st-sum" id="st-sum"></div>
         <p class="st-err" id="st-e-pay" role="alert"></p>
+        <ul class="st-sure"><li data-i18n="studio_sure_ok">You approve the character before the film starts.</li><li data-i18n="studio_sure_photos">The photos come after the payment, and you can delete them from your private page.</li></ul>
         <p class="st-note"><i class="fas fa-lock" aria-hidden="true"></i> <span data-i18n="studio_pay_safe">Secure card payment with Stripe. Swappo never sees your card number.</span> <a href="/pages/terms.html" data-i18n="footer_terms">Terms of use</a></p>
         <div class="st-test" data-demo-only><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type leaves this phone.</span></div>
       </section>
