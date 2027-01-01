@@ -8,16 +8,16 @@
        api/sitemap.js and middleware.js) the day orders open. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Choose a film | Swappo Studio</title>
-  <meta name="description" content="Personalised 5 to 6 minute films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <meta name="description" content="Personalised films of 5, 10 or 15 minutes where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
   <link rel="canonical" href="https://www.swappo.ae/pages/studio-order.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swappo Studio">
   <meta property="og:title" content="Choose a film | Swappo Studio">
-  <meta property="og:description" content="Personalised 5 to 6 minute films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <meta property="og:description" content="Personalised films of 5, 10 or 15 minutes where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
   <meta property="og:url" content="https://www.swappo.ae/pages/studio-order.html">
   <meta property="og:image" content="https://www.swappo.ae/assets/studio/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#CF430A">
+  <meta name="theme-color" content="#3B2178">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/x-icon" href="/assets/brand/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/swappo-logo-32.png">
@@ -73,35 +73,21 @@
           <p class="st-err" id="st-e-tel" role="alert"></p>
           <button type="submit" hidden></button>
         </form>
-        <div class="st-test st-narrow"><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type is sent or saved.</span></div>
+        <div class="st-test st-narrow" data-demo-only><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type leaves this phone.</span></div>
       </section>
 
       <section id="st-step-receive" hidden>
-        <h1 data-i18n="studio_o3_title" style="margin-bottom:24px;">How would you like to receive it?</h1>
+        <h1 data-i18n="studio_o3_len" style="margin-bottom:24px;">Which length?</h1>
+        <fieldset class="st-formats st-formats--3" id="st-lengths-pick" data-i18n-aria-label="studio_o3_len" aria-label="Which length?"></fieldset>
+        <h2 class="st-h2" data-i18n="studio_o3_title">How would you like to receive it?</h2>
         <fieldset class="st-formats" data-i18n-aria-label="studio_o3_title" aria-label="How would you like to receive it?">
           <label><input type="radio" name="format" value="frame" checked><i class="fas fa-image" aria-hidden="true"></i><span><b data-i18n="studio_offer_frame">Film and framed poster</b><span data-i18n="studio_f_delivery">Framed and delivered to your home</span></span></label>
-          <label><input type="radio" name="format" value="qr"><i class="fas fa-qrcode" aria-hidden="true"></i><span><b data-i18n="studio_offer_qr">Film and QR code</b><span data-i18n="studio_f_whatsapp">Received on WhatsApp</span></span></label>
+          <label><input type="radio" name="format" value="qr"><i class="fas fa-qrcode" aria-hidden="true"></i><span><b data-i18n="studio_offer_qr">Film and QR code</b><span data-i18n="studio_f_whatsapp">A private link, received by email</span></span></label>
         </fieldset>
         <div class="st-sum" id="st-sum"></div>
-        <div class="st-test"><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type is sent or saved.</span></div>
-      </section>
-
-      <section id="st-step-done" hidden>
-        <div class="st-done">
-          <div>
-            <h1 id="st-done-title"></h1>
-            <p class="st-lead" data-i18n="studio_done_lead">With a real order, this is what would happen next on WhatsApp:</p>
-            <ol class="st-next">
-          <li><b data-i18n="studio_d1">A link for the photos</b><span data-i18n="studio_d1_d">Three photos and the consent to sign.</span></li>
-          <li><b data-i18n="studio_d2">The character</b><span data-i18n="studio_d2_d">You approve it or ask for a change.</span></li>
-          <li><b data-i18n="studio_d3">The film and its QR code</b><span data-i18n="studio_d3_d">Ready to watch and share.</span></li>
-          <li id="st-done-frame"><b data-i18n="studio_d4">The frame</b><span data-i18n="studio_d4_d">Delivered to your home, with the QR code on the poster.</span></li>
-            </ol>
-            <a href="/f/demo" class="btn-pill btn-pill-teal" data-i18n="studio_scan">Open the film, as after a scan</a>
-            <p style="margin:14px 0 0;"><a class="st-back" href="/pages/studio.html" data-i18n="studio_back_home">Back to the Studio</a></p>
-          </div>
-          <a class="st-frame" id="st-done-poster" href="/f/demo"></a>
-        </div>
+        <p class="st-err" id="st-e-pay" role="alert"></p>
+        <p class="st-note"><i class="fas fa-lock" aria-hidden="true"></i> <span data-i18n="studio_pay_safe">Secure card payment with Stripe. Swappo never sees your card number.</span> <a href="/pages/terms.html" data-i18n="footer_terms">Terms of use</a></p>
+        <div class="st-test" data-demo-only><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type leaves this phone.</span></div>
       </section>
     </div>
   </main>
@@ -117,6 +103,8 @@
   <script src="/js/i18n/en.js" defer></script>
   <script src="/js/i18n.js" defer></script>
   <script src="/js/vendor/qrcode.min.js" defer></script>
+  <script src="/js/studio-catalog.js" defer></script>
+  <script src="/js/studio-api.js" defer></script>
   <script src="/js/studio.js" defer></script>
   <script src="/js/studio-switch.js" defer></script>
   <script src="/js/app-shell.js" defer></script>

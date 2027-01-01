@@ -8,7 +8,7 @@
 // ASSET_CACHE (cache-first): if only CACHE_NAME moves, returning visitors keep
 // the previous JS forever — that happened from v137 to v145 (2026-09-21).
 // Bump VERSION on every JS / CSS / dictionary change.
-const VERSION = 'v162';
+const VERSION = 'v163';
 const CACHE_NAME = 'swappo-' + VERSION;
 const ASSET_CACHE = 'swappo-assets-' + VERSION;
 const API_CACHE = 'swappo-api-' + VERSION;
@@ -31,7 +31,6 @@ const SHELL_URLS = [
   '/css/swappo-visual.css',
   '/css/swappo-modern-2026.css',
   '/css/landing-upgrade.css',
-  '/css/swappo-studio.css',
   '/js/mega-menu.js',
   '/js/source-tag.js',
   '/js/supabase.js',
@@ -56,7 +55,6 @@ const SHELL_URLS = [
   '/js/swappo-modern-2026.js',
   '/js/i18n/en.js',
   '/js/i18n.js',
-  '/js/studio-switch.js',
   '/js/app-shell.js',
   '/js/register-sw.js'
 ];

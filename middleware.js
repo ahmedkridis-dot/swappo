@@ -15,7 +15,8 @@
 // translated head, so that Google can index each language (hreflang).
 
 export const config = {
-  matcher: ['/', '/pages/product.html', '/pages/catalogue.html', '/pages/giveaway.html', '/pages/pricing.html'],
+  matcher: ['/', '/pages/product.html', '/pages/catalogue.html', '/pages/giveaway.html', '/pages/pricing.html',
+    '/pages/:studio(studio.*)', '/f/:path*', '/assets/studio/:path*', '/video/:studio(studio.*)'],
 };
 
 const SUPABASE_URL = 'https://cbhdjqionkvqiflmqchu.supabase.co';
@@ -181,10 +182,47 @@ function rewriteLang(html, path, lang) {
   return swap(h, /<html[^>]*>/i, '<html lang="' + lang + '" dir="' + (RTL.includes(lang) ? 'rtl' : 'ltr') + '">');
 }
 
+// ── Swappo Studio: closed to visitors until the launch ──
+// On swappo.ae its pages, films and images answer 404, and the public pages
+// keep their Studio parts (button, entrance, links) inside an HTML comment:
+// <!--studio: … :studio-->. They come out of it only for people allowed in:
+//   - everybody on Vercel previews, which are already protected;
+//   - whoever opened /pages/studio.html?studio_key=<STUDIO_PREVIEW_KEY> once;
+//   - everybody when STUDIO_OPEN=1. (Once launched for good, remove the comment
+//     marks from the pages: they can then be served without this rewrite.)
+const STUDIO_PATH = /^\/(pages\/studio|f\/|assets\/studio\/|video\/studio)/;
+const STUDIO_HOSTS = ['/', '/pages/catalogue.html', '/pages/giveaway.html'];
+
+function studioKey() {
+  const key = process.env.STUDIO_PREVIEW_KEY || '';
+  return key.length >= 24 ? key : null;
+}
+function studioAllowed(req) {
+  const where = process.env.VERCEL_ENV;
+  if (where === 'preview' || where === 'development' || process.env.STUDIO_OPEN === '1') return true;
+  const key = studioKey();
+  return !!key && (req.headers.get('cookie') || '').split(/;\s*/).includes('swp_studio=' + encodeURIComponent(key));
+}
+function studioGate(req, url) {
+  const key = studioKey();
+  if (key && url.searchParams.get('studio_key') === key) {
+    url.searchParams.delete('studio_key');
+    return new Response(null, { status: 302, headers: {
+      location: url.pathname + url.search, 'cache-control': 'no-store',
+      'set-cookie': 'swp_studio=' + encodeURIComponent(key) + '; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax',
+    } });
+  }
+  if (studioAllowed(req)) return undefined;
+  return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Swappo</title><p>Page not found. <a href="/">Swappo</a></p>', {
+    status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+function showStudio(html) { return html.replace(/<!--studio:([\s\S]*?):studio-->/g, (_, inner) => inner); }
+
 // The static page itself, fetched with our own UA so this middleware passes it through.
-async function staticPage(url, path) {
+async function staticPage(url, path, cookie) {
   // Never follow a redirect: on protected previews it leads to Vercel's login page.
-  const page = await fetch(new URL(path === '/' ? '/index.html' : path, url.origin), { headers: { 'user-agent': RENDERER_UA }, redirect: 'manual' });
+  const page = await fetch(new URL(path === '/' ? '/index.html' : path, url.origin), { headers: { 'user-agent': RENDERER_UA, ...(cookie ? { cookie } : {}) }, redirect: 'manual' });
   return page.status === 200 ? page.text() : null;
 }
 
@@ -202,12 +240,22 @@ function htmlResponse(html, tag) {
 export default async function middleware(req) {
   const url = new URL(req.url);
   const path = url.pathname;
+  if (STUDIO_PATH.test(path)) return studioGate(req, url);   // before anything a visitor could fake
   const ua = req.headers.get('user-agent') || '';
   if (ua.includes(RENDERER_UA)) return;
 
   try {
     if (path !== '/pages/product.html') {
       const lang = url.searchParams.get('lang') || '';
+      if (STUDIO_HOSTS.includes(path) && studioAllowed(req)) {
+        // The cookie opens protected previews; the answer is for this person only.
+        const page = await staticPage(url, path, req.headers.get('cookie'));
+        if (!page) return;
+        const html = showStudio(page);
+        const res = htmlResponse(Object.hasOwn(HEADS[path], lang) ? rewriteLang(html, path, lang) : html, 'studio');
+        res.headers.set('cache-control', 'private, no-store');
+        return res;
+      }
       if (!HEADS[path] || !Object.hasOwn(HEADS[path], lang)) return; // English → static file
       const html = await staticPage(url, path);
       return html ? htmlResponse(rewriteLang(html, path, lang), 'lang') : undefined;

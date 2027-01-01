@@ -8,16 +8,16 @@
        api/sitemap.js and middleware.js) the day orders open. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Swappo Studio | Films where your child is the hero</title>
-  <meta name="description" content="Personalised 5 to 6 minute films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <meta name="description" content="Personalised films of 5, 10 or 15 minutes where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
   <link rel="canonical" href="https://www.swappo.ae/pages/studio.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swappo Studio">
   <meta property="og:title" content="Swappo Studio | Films where your child is the hero">
-  <meta property="og:description" content="Personalised 5 to 6 minute films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
+  <meta property="og:description" content="Personalised films of 5, 10 or 15 minutes where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
   <meta property="og:url" content="https://www.swappo.ae/pages/studio.html">
   <meta property="og:image" content="https://www.swappo.ae/assets/studio/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#CF430A">
+  <meta name="theme-color" content="#3B2178">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/x-icon" href="/assets/brand/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/swappo-logo-32.png">
@@ -68,6 +68,7 @@
   <nav class="studio-bar" aria-label="Swappo Studio">
     <div class="studio-bar-inner">
       <a href="#films" data-i18n="studio_nav_films">The films</a>
+      <a href="#offers" data-i18n="studio_nav_len">Lengths and prices</a>
       <a href="#poster" data-i18n="studio_nav_poster">The framed poster</a>
       <a href="#how" data-i18n="how_it_works">How it works</a>
     </div>
@@ -85,7 +86,7 @@
     <div class="hero-video-content">
       <div class="hero-copy">
         <h1 data-i18n="studio_hero_title">Your child, the hero of a film</h1>
-        <p class="hero-subtitle-text" data-i18n="studio_hero_sub">You send a few photos. We create their character, then a 5 to 6 minute film that opens with a simple QR code.</p>
+        <p class="hero-subtitle-text" data-i18n="studio_hero_sub">You send a few photos. We create their character, then a film of 5, 10 or 15 minutes that opens with a simple QR code.</p>
         <div class="hero-cta">
           <a href="/pages/studio-order.html" class="btn-pill btn-pill-teal" data-i18n="studio_choose">Choose a film</a>
           <a href="#excerpt" class="btn-pill btn-pill-outline hero-outline-btn" data-i18n="studio_trailer_cta">Watch the excerpt</a>
@@ -132,29 +133,9 @@
 
   <section class="st-section st-section--tint" id="offers">
     <div class="container">
-      <h2 class="section-title" style="text-align:center;margin-bottom:28px;" data-i18n="studio_offers_title">Two ways to receive it</h2>
-      <div class="plans-grid">
-        <div class="plan-card">
-          <div class="plan-name" data-i18n="studio_offer_qr">Film and QR code</div>
-          <div class="plan-price"><span data-price>249</span> <span class="currency">AED</span> <small data-i18n="studio_test_price">trial price</small></div>
-          <ul class="plan-features">
-            <li><i class="fas fa-check" aria-hidden="true"></i> <span data-i18n="studio_f_length">A 5 to 6 minute film with your child as the hero</span></li>
-            <li><i class="fas fa-check" aria-hidden="true"></i> <span data-i18n="studio_f_whatsapp">Received on WhatsApp</span></li>
-            <li><i class="fas fa-check" aria-hidden="true"></i> <span data-i18n="studio_f_qr">A QR code that keeps working</span></li>
-          </ul>
-          <a href="/pages/studio-order.html?format=qr" class="plan-cta" data-i18n="studio_choose">Choose a film</a>
-        </div>
-        <div class="plan-card">
-          <div class="plan-name" data-i18n="studio_offer_frame">Film and framed poster</div>
-          <div class="plan-price plan-price--tbd" data-i18n="studio_price_tbd">Price to be set</div>
-          <ul class="plan-features">
-            <li><i class="fas fa-check" aria-hidden="true"></i> <span data-i18n="studio_f_all">Everything in the film with QR code</span></li>
-            <li><i class="fas fa-check" aria-hidden="true"></i> <span data-i18n="studio_f_poster">The film's poster, with your child on it</span></li>
-            <li><i class="fas fa-check" aria-hidden="true"></i> <span data-i18n="studio_f_delivery">Framed and delivered to your home</span></li>
-          </ul>
-          <a href="/pages/studio-order.html?format=frame" class="plan-cta" data-i18n="studio_choose">Choose a film</a>
-        </div>
-      </div>
+      <h2 class="section-title" style="text-align:center;margin-bottom:28px;" data-i18n="studio_len_title">Three lengths, one hero</h2>
+      <div class="plans-grid" id="st-lengths"></div>
+      <p class="st-frame-add"><i class="fas fa-image" aria-hidden="true"></i> <span data-frame-price></span></p>
     </div>
   </section>
 
@@ -180,7 +161,7 @@
         <div class="step-card card-hover">
           <div class="step-number">2</div>
           <h3 data-i18n="studio_s2">Send the photos</h3>
-          <p data-i18n="studio_s2_d">Three photos of your child and your signed consent, on WhatsApp.</p>
+          <p data-i18n="studio_s2_d">Three photos of your child and your signed consent, on your private page.</p>
         </div>
         <div class="step-card card-hover">
           <div class="step-number">3</div>
@@ -268,6 +249,8 @@
   <script src="/js/i18n/en.js" defer></script>
   <script src="/js/i18n.js" defer></script>
   <script src="/js/vendor/qrcode.min.js" defer></script>
+  <script src="/js/studio-catalog.js" defer></script>
+  <script src="/js/studio-api.js" defer></script>
   <script src="/js/studio.js" defer></script>
   <script src="/js/studio-switch.js" defer></script>
   <script src="/js/app-shell.js" defer></script>

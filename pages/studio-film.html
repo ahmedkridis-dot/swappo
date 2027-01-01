@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://www.swappo.ae/f/demo">
   <meta property="og:image" content="https://www.swappo.ae/assets/studio/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#CF430A">
+  <meta name="theme-color" content="#3B2178">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/x-icon" href="/assets/brand/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/swappo-logo-32.png">
@@ -48,16 +48,22 @@
   </nav>
 
   <main class="st-screening" id="main">
-    <video class="st-video" id="st-film" src="/video/studio-lanterns.mp4" poster="/assets/studio/trailer.webp" controls playsinline preload="metadata" x-webkit-airplay="allow" aria-label="Film"></video>
+    <div id="st-film-none" hidden>
+      <h1 id="st-none-title"></h1>
+      <p id="st-none-text"></p>
+    </div>
+    <div id="st-film-box" hidden>
+    <video class="st-video" id="st-film" controls playsinline preload="metadata" x-webkit-airplay="allow" aria-label="Film"></video>
     <h1 id="st-film-title">Rayan and the Night of Lanterns</h1>
-    <p data-starring>Starring Rayan</p>
-    <p class="st-note" data-i18n="studio_trailer_note">A 10-second excerpt. Rayan is an imaginary child, created for this demonstration.</p>
+    <p id="st-film-star">Starring Rayan</p>
+    <p class="st-note" id="st-film-demo" hidden data-i18n="studio_trailer_note">A 10-second excerpt. Rayan is an imaginary child, created for this demonstration.</p>
     <div class="st-actions">
       <button type="button" class="btn-pill btn-pill-outline" id="st-tv-btn" aria-expanded="false" aria-controls="st-tv-help"><i class="fas fa-tv" aria-hidden="true"></i> <span data-i18n="studio_tv">Watch on the TV</span></button>
     </div>
     <div class="st-tv" id="st-tv-help" hidden>
       <h2 data-i18n="studio_tv_help_title">Is your TV not in the list?</h2>
       <p data-i18n="studio_tv_help">Put the phone and the TV on the same Wi-Fi, then turn on screen mirroring on the phone (Screen Mirroring, Smart View or Cast) and start the film.</p>
+    </div>
     </div>
     <div class="st-cta">
       <h2 data-i18n="studio_cta_title">And your child?</h2>
@@ -77,6 +83,8 @@
   <script src="/js/i18n/en.js" defer></script>
   <script src="/js/i18n.js" defer></script>
   <script src="/js/vendor/qrcode.min.js" defer></script>
+  <script src="/js/studio-catalog.js" defer></script>
+  <script src="/js/studio-api.js" defer></script>
   <script src="/js/studio.js" defer></script>
   <script src="/js/studio-switch.js" defer></script>
   <script src="/js/app-shell.js" defer></script>
