@@ -24,13 +24,13 @@ globalThis.STUDIO_CATALOG = {
   framePrice: 149,
 
   // Titles and summaries: studio_film_<id> and studio_film_<id>_d in js/i18n/*.js.
-  // poster: an image in /assets/studio/ — without it a temporary drawing is shown.
+  // poster: an image in /assets/studio/ — without it a plain colour is shown.
   // season: shown apart, with its label; remove the film from the list off season.
   films: [
-    { id: 'key' },
-    { id: 'guardian' },
-    { id: 'moon' },
-    { id: 'dino' },
+    { id: 'key', poster: '/assets/studio/key.webp' },
+    { id: 'guardian', poster: '/assets/studio/guardian.webp' },
+    { id: 'moon', poster: '/assets/studio/moon.webp' },
+    { id: 'dino', poster: '/assets/studio/dino.webp' },
     { id: 'lanterns', season: 'ramadan', poster: '/assets/studio/lanterns.webp', excerpt: true }
   ],
   maxFilms: 5,

@@ -769,6 +769,10 @@
     // Footer
     // ── Swappo Studio ──
     studio_demo_kid: "ريان",
+    studio_demo_kid_key: "لينا",
+    studio_demo_kid_guardian: "آدم",
+    studio_demo_kid_moon: "مايا",
+    studio_demo_kid_dino: "سامي",
     studio_door_text: "أفلام بطلها طفلك. اختاروا القصة، ونجعله بطلها.",
     studio_door_cta: "ادخلوا إلى Studio",
     studio_nav_films: "الأفلام",
@@ -780,7 +784,7 @@
     studio_trailer_title: "شاهدوا كيف يبدو الفيلم",
     studio_trailer_note: "مقطع مدته 10 ثوانٍ. ريان طفل خيالي ابتكرناه لهذا العرض.",
     studio_films_sub: "اختاروا القصة، وطفلكم يؤدّي دور البطولة.",
-    studio_films_note: "الرسوم ملصقات مؤقتة لأفلام قيد الإعداد.",
+    studio_films_note: "الأطفال في هذه الصور خياليون، صُمّمت صورهم بالذكاء الاصطناعي. الأفلام قيد الإعداد.",
     studio_in_prep: "قيد الإعداد",
     studio_film_lanterns: "{name} وليلة الفوانيس",
     studio_film_lanterns_d: "تنطفئ أنوار الحي، ويجب أن تضيء من جديد قبل العيد.",

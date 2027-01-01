@@ -8,24 +8,14 @@
 
   var C = window.STUDIO_CATALOG, API = window.StudioAPI;
 
-  function art(sky, body) {
-    return '<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="150" fill="' + sky + '"/>' + body + '</svg>';
-  }
-  // Temporary drawings, shown until the film has a "poster" in the catalogue.
-  var DRAWINGS = {
-    key: art('#2a1b55', '<path d="M0 118L70 84H130L200 118V150H0Z" fill="#3d2a78"/><path d="M8 118V44a16 16 0 0132 0V104ZM160 104V44a16 16 0 0132 0V118Z" fill="#7a4bc2"/><path d="M50 99V52a11 11 0 0122 0V88ZM128 88V52a11 11 0 0122 0V99Z" fill="#4f8fd0"/><path d="M82 84V46a18 18 0 0136 0V84Z" fill="#ffd27a"/><path d="M88 84V48a12 12 0 0124 0V84Z" fill="#fff3cf"/><g fill="#f2a63b"><path d="M97 104h6v34h-6z"/><path d="M103 126h11v5h-11zM103 134h8v4h-8z"/></g><circle cx="100" cy="98" r="10" fill="none" stroke="#f2a63b" stroke-width="6"/>'),
-    guardian: art('#141c44', '<circle cx="152" cy="34" r="17" fill="#f6e7b4"/><path d="M0 150V92h22V74h24v30h16V82h26v68ZM118 150V88h22v14h16V70h24v24h20v56Z" fill="#26306b"/><path d="M8 100h6v8H8zM30 84h6v8h-6zM70 92h6v8h-6zM126 98h6v8h-6zM164 80h6v8h-6zM186 104h6v8h-6z" fill="#ffc861"/><path d="M62 150q38-34 76 0Z" fill="#0d1230"/><path d="M92 74Q58 96 50 140Q78 122 100 130Q96 98 108 78Z" fill="#ff8a3c"/><path d="M92 74Q70 98 64 134Q84 124 100 130Z" fill="#ffb469"/><path d="M91 80q9-6 18 0l3 52H89Z" fill="#35407f"/><circle cx="100" cy="66" r="12" fill="#e9b48c"/><path d="M88 64a12 12 0 0124 0q-12-7-24 0Z" fill="#2b1a14"/>'),
-    moon: art('#3a2a78', '<circle cx="160" cy="36" r="46" fill="#f4e6b8"/><circle cx="146" cy="30" r="9" fill="#d9c68c"/><circle cx="170" cy="54" r="6" fill="#d9c68c"/><path d="M0 140Q80 110 200 138V150H0Z" fill="#22164f"/><g transform="rotate(24 86 84)"><path d="M72 112L58 128V98ZM100 112L114 128V98Z" fill="#e8392b"/><path d="M86 24Q106 50 100 112H72Q66 50 86 24Z" fill="#fff"/><path d="M86 24Q96 36 99 54H73Q76 36 86 24Z" fill="#e8392b"/><circle cx="86" cy="72" r="9" fill="#35b4d6"/><path d="M76 114H96L86 142Z" fill="#ffc22e"/></g>'),
-    dino: art('#8fd6d2', '<circle cx="42" cy="36" r="17" fill="#fff0b0"/><path d="M0 84Q40 74 84 84T200 78V112H0Z" fill="#2f9db0"/><path d="M98 84Q128 34 150 50T200 74V90H98Z" fill="#3c8a5a"/><path d="M0 108Q70 90 200 106V150H0Z" fill="#f0d49a"/><path d="M62 128q-6-34 20-38q4-24 24-22q18 2 14 16q-2 7-16 6q12 20 4 38Z" fill="#6cbf5c"/><path d="M62 128q-20 2-26-12q14 4 28-6Z" fill="#6cbf5c"/><path d="M78 128q0-22 14-26q12 10 10 26Z" fill="#b6e39a"/><circle cx="108" cy="76" r="3" fill="#1d3322"/><path d="M134 128q-4-30 14-32q18 2 14 32q-14 6-28 0Z" fill="#fff7e6"/><path d="M134 112l7-6 6 7 7-7 8 6v16q-14 6-28 0Z" fill="#f3e0bd"/>')
-  };
   var FILMS = C.films.map(function (f) {
-    return { id: f.id, season: f.season, art: f.poster ? '<img src="' + f.poster + '" alt="" loading="lazy">' : DRAWINGS[f.id] || art('#3B2178', '') };
+    return { id: f.id, season: f.season, art: f.poster ? '<img src="' + f.poster + '" alt="" loading="lazy">' : '' };
   });
   var EXCERPT = FILMS[C.films.findIndex(function (f) { return f.excerpt; })] || FILMS[0];   // the film of the 10-second excerpt
 
   var $ = function (id) { return document.getElementById(id); };
   function tr(key) { return typeof t === 'function' ? t(key) : key; }
-  function demoKid() { return tr('studio_demo_kid'); }   // imaginary child of the demo film
+  function demoKid(f) { return tr('studio_demo_kid' + (f && f !== EXCERPT ? '_' + f.id : '')); }   // imaginary child of each poster
   function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function fill(key, vars) { return tr(key).replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; }); }
   function minutes(l) { return fill(l.minutes > 10 ? 'studio_minutes_many' : 'studio_minutes', { n: l.minutes }); }   // Arabic changes the noun above ten
@@ -55,7 +45,7 @@
   function renderStatic() {
     var list = $('st-films');
     if (list) list.innerHTML = FILMS.filter(function (f) { return !list.hasAttribute('data-others') || f !== EXCERPT; }).map(function (f) {
-      return '<a class="product-card" href="/pages/studio-order.html?film=' + f.id + '">' + cardInner(f, demoKid()) + '</a>';
+      return '<a class="product-card" href="/pages/studio-order.html?film=' + f.id + '">' + cardInner(f, demoKid(f)) + '</a>';
     }).join('');
     var p = $('st-poster');
     if (p) p.innerHTML = poster(EXCERPT, demoKid());
@@ -90,7 +80,7 @@
     $('st-progress-box').setAttribute('aria-label', fill('studio_step', { n: n + 1 }));
 
     $('st-pick').innerHTML = FILMS.map(function (f) {
-      return '<button type="button" class="product-card" data-film="' + f.id + '" aria-pressed="' + (order.films.indexOf(f.id) !== -1) + '">' + cardInner(f, order.kid || demoKid()) + '</button>';
+      return '<button type="button" class="product-card" data-film="' + f.id + '" aria-pressed="' + (order.films.indexOf(f.id) !== -1) + '">' + cardInner(f, order.kid || demoKid(f)) + '</button>';
     }).join('');
     $('st-lengths-pick').innerHTML = C.lengths.map(function (l) {
       return '<label><input type="radio" name="length" value="' + l.id + '"' + (l.id === order.length ? ' checked' : '') + '><b class="st-len-n">' + l.minutes + '</b><span><b>' +

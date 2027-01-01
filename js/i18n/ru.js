@@ -743,6 +743,10 @@
     // Footer
     // ── Swappo Studio ──
     studio_demo_kid: "Райан",
+    studio_demo_kid_key: "Лина",
+    studio_demo_kid_guardian: "Адам",
+    studio_demo_kid_moon: "Майя",
+    studio_demo_kid_dino: "Сами",
     studio_door_text: "Фильмы, где главный герой — ваш ребёнок. Выберите историю, а мы сделаем его её героем.",
     studio_door_cta: "Войти в Studio",
     studio_nav_films: "Фильмы",
@@ -754,7 +758,7 @@
     studio_trailer_title: "Посмотрите, как выглядит фильм",
     studio_trailer_note: "Отрывок 10 секунд. Райан — вымышленный ребёнок, созданный для этой демонстрации.",
     studio_films_sub: "Выберите историю. Главная роль — у вашего ребёнка.",
-    studio_films_note: "Рисунки — временные постеры фильмов, которые ещё готовятся.",
+    studio_films_note: "Дети на этих изображениях вымышлены и созданы с помощью ИИ. Фильмы ещё готовятся.",
     studio_in_prep: "Готовится",
     studio_film_lanterns: "{name} и ночь фонарей",
     studio_film_lanterns_d: "Огни квартала гаснут. Их нужно зажечь до праздника.",

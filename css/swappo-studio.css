@@ -143,8 +143,8 @@ html.studio .section-title { margin: 0 0 10px; color: #171717; text-align: start
 /* Film cards: the marketplace product card, in landscape */
 .st-films { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .st-films .product-card { display: flex; flex-direction: column; padding: 0; text-align: start; text-decoration: none; color: inherit; font: inherit; }
-.st-films .product-img { aspect-ratio: 4/3; }
-.st-films .product-img svg { display: block; width: 100%; height: 100%; }
+.st-films .product-img { aspect-ratio: 3/4; background: var(--primary); }
+.st-films .product-img img { object-position: 66% 75%; }
 .st-film-body { padding: 16px 18px 20px; }
 .st-film-body h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; color: #171717; }
 .st-film-body p { margin: 0; font-size: 14px; line-height: 1.5; color: #666; }
@@ -157,7 +157,6 @@ html.studio .section-title { margin: 0 0 10px; color: #171717; text-align: start
 }
 @media (max-width: 900px) { .st-films { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 @media (max-width: 560px) {
-  .st-films .product-img { aspect-ratio: 1; }
   .st-film-body { padding: 12px 12px 16px; }
   .st-film-body h3 { font-size: 15px; }
   .st-film-body p { font-size: 13px; }
@@ -168,7 +167,7 @@ html.studio .section-title { margin: 0 0 10px; color: #171717; text-align: start
 .st-frame { display: block; width: min(320px, 100%); padding: 12px; background: #FDFBF7; border: 12px solid #6B4326; border-color: #7D5130 #5E3A20 #4F301A #6B4326; box-shadow: 0 18px 34px -12px rgba(40, 20, 8, .35); color: #fff; text-decoration: none; }
 .st-poster { position: relative; display: block; aspect-ratio: .7; overflow: hidden; background: #17121B; }
 .st-poster-art { position: absolute; inset: 0 0 auto; height: 78%; }
-.st-poster-art img, .st-poster-art svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; }
+.st-poster-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 66% 75%; }
 .st-poster-foot { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 30% 14px 14px; background: linear-gradient(rgba(23, 18, 27, 0), #17121B 52%); }
 .st-poster-foot strong { display: block; font-size: 19px; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .st-poster-foot small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.35; color: rgba(255, 255, 255, .82); }

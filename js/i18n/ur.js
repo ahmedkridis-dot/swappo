@@ -768,6 +768,10 @@
     // Footer
     // ── Swappo Studio ──
     studio_demo_kid: "ریان",
+    studio_demo_kid_key: "لینا",
+    studio_demo_kid_guardian: "آدم",
+    studio_demo_kid_moon: "مایا",
+    studio_demo_kid_dino: "سامی",
     studio_door_text: "ایسی فلمیں جن کا ہیرو آپ کا بچہ ہے۔ کہانی چنیں، ہم آپ کے بچے کو اس میں شامل کرتے ہیں۔",
     studio_door_cta: "Studio میں داخل ہوں",
     studio_nav_films: "فلمیں",
@@ -779,7 +783,7 @@
     studio_trailer_title: "دیکھیں کہ فلم کیسی ہوتی ہے",
     studio_trailer_note: "10 سیکنڈ کی جھلک۔ ریان ایک خیالی بچہ ہے جو اس نمونے کے لیے بنایا گیا۔",
     studio_films_sub: "کہانی چنیں۔ مرکزی کردار آپ کا بچہ ادا کرے گا۔",
-    studio_films_note: "یہ خاکے زیرِ تیاری فلموں کے عارضی پوسٹر ہیں۔",
+    studio_films_note: "ان تصاویر کے بچے خیالی ہیں اور مصنوعی ذہانت سے بنائے گئے ہیں۔ فلمیں تیاری کے مرحلے میں ہیں۔",
     studio_in_prep: "زیرِ تیاری",
     studio_film_lanterns: "{name} اور لالٹینوں کی رات",
     studio_film_lanterns_d: "محلے کی روشنیاں بجھ جاتی ہیں۔ عید سے پہلے انہیں دوبارہ روشن کرنا ہے۔",

@@ -769,6 +769,10 @@
     // Footer
     // ── Swappo Studio ──
     studio_demo_kid: "Rayan",
+    studio_demo_kid_key: "Lina",
+    studio_demo_kid_guardian: "Adam",
+    studio_demo_kid_moon: "Maya",
+    studio_demo_kid_dino: "Sami",
     studio_door_text: "Des films dont votre enfant est le héros. Choisissez une histoire, nous le mettons dedans.",
     studio_door_cta: "Entrer dans le Studio",
     studio_nav_films: "Les films",
@@ -780,7 +784,7 @@
     studio_trailer_title: "Voyez à quoi ressemble un film",
     studio_trailer_note: "Un extrait de 10 secondes. Rayan est un enfant imaginaire, créé pour cette démonstration.",
     studio_films_sub: "Choisissez l'histoire. Votre enfant prend le premier rôle.",
-    studio_films_note: "Les dessins sont des affiches provisoires pour les films en préparation.",
+    studio_films_note: "Les enfants de ces images sont imaginaires, créés avec l'IA. Les films sont en préparation.",
     studio_in_prep: "En préparation",
     studio_film_lanterns: "{name} et la nuit des lanternes",
     studio_film_lanterns_d: "Les lumières du quartier s'éteignent. Il faut les rallumer avant la fête.",
