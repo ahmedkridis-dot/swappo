@@ -74,7 +74,7 @@
   }
 
   // ── Order ──
-  var order = { films: [], length: LENGTHS[0].id, uhd: false, kid: '', age: '', tel: '', frame: true }, busy = false;
+  var order = { films: [], length: LENGTHS[0].id, uhd: false, kid: '', age: '', tel: '', frame: false }, busy = false;
   var STEPS = ['film', 'child', 'receive'];
   function stepNow() { var s = location.hash.slice(1); return STEPS.indexOf(s) === -1 ? 'film' : s; }
   function allowed(step) {
