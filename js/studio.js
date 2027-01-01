@@ -58,7 +58,10 @@
           return '<li><i class="fas fa-check" aria-hidden="true"></i> <span>' + esc(tr(k)) + '</span></li>';
         }).join('') + '</ul><a href="/pages/studio-order.html?length=' + l.id + '" class="plan-cta">' + esc(tr('studio_choose')) + '</a></div>';
     }).join('');
-    document.querySelectorAll('[data-demo-only]').forEach(function (el) { el.hidden = !API.demo; });
+    document.querySelectorAll('[data-demo-only]').forEach(function (el) {
+      el.hidden = !API.demo && !API.test;
+      if (API.test) el.querySelector('span').textContent = tr('studio_card_note');
+    });
     document.querySelectorAll('[data-frame-price]').forEach(function (el) { el.textContent = fill('studio_frame_add', { n: C.framePrice }); });
   }
 

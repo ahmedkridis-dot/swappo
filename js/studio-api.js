@@ -4,12 +4,23 @@
    StudioAPI.call(action, body) → Promise. Errors carry .code ('not_found', …).
    While STUDIO_CATALOG.sales is 'demo', the same answers come from a fake order
    kept in this browser tab: nothing is sent, charged or stored on a server.
+   On a preview, ?test=card switches this tab to the real function with Stripe's
+   test card (the function refuses a live key until STUDIO_OPEN is set). No real
+   photo can be sent there: the sample pictures are uploaded instead.
    Delete the demo half of this file once sales are open.
    ============================================ */
 (function () {
   'use strict';
   var C = window.STUDIO_CATALOG;
-  var DEMO = C.sales !== 'open';
+  var q = new URLSearchParams(location.search), TEST = false;
+  if (C.sales !== 'open' && !/(^|\.)swappo\.ae$/.test(location.hostname)) {
+    try {
+      if (q.get('test')) sessionStorage.setItem('studio-test', q.get('test'));
+      TEST = sessionStorage.getItem('studio-test') === 'card';
+    } catch (e) {}
+    TEST = TEST || /^[0-9a-f]{48}$/.test(q.get('o') || q.get('resume') || '');   // the link of a card-test order
+  }
+  var DEMO = C.sales !== 'open' && !TEST;
   var URL_ = 'https://cbhdjqionkvqiflmqchu.supabase.co/functions/v1/studio';
 
   function refused(code) { var e = new Error(code); e.code = code; return e; }
@@ -54,5 +65,5 @@
     return Promise.resolve(view(save(o)));
   }
 
-  window.StudioAPI = { demo: DEMO, call: DEMO ? demo : real };
+  window.StudioAPI = { demo: DEMO, test: TEST, call: DEMO ? demo : real };
 })();

@@ -833,6 +833,7 @@
     studio_frame_line: "Affiche encadrée et livraison",
     studio_total: "Total",
     studio_test_note: "Version de test : rien n'est débité, et rien de ce que vous écrivez ne quitte ce téléphone.",
+    studio_card_note: "Essai du paiement : utilisez la fausse carte 4242 4242 4242 4242, une date future et n'importe quel code. Aucun argent réel. Mettez un prénom inventé.",
     studio_pick_one: "Choisissez un film pour continuer",
     studio_continue: "Continuer",
     studio_tv: "Regarder sur la télé",

@@ -27,7 +27,7 @@
     }).join('') + '</ol>';
   }
   function photoForm() {
-    var chosen = API.demo
+    var chosen = API.demo || API.test
       ? '<img class="st-faces" src="/assets/studio/faces.webp" alt="" width="1400" height="357"><div class="st-test"><i class="fas fa-flask" aria-hidden="true"></i><span>' + h('studio_t_sample') + '</span></div>'
       : '<label class="btn-pill btn-pill-outline st-file"><input type="file" id="st-files" accept="' + TYPES.join(',') + '" multiple><i class="fas fa-camera" aria-hidden="true"></i> ' + h('studio_t_pick') + '</label>' +
         (files.length ? '<p class="st-note" aria-live="polite">' + S.esc(S.fill('studio_t_n', { n: files.length })) + '</p>' : '');
@@ -94,14 +94,20 @@
 
   function send() {
     var name = (typed.name || '').trim();
-    if (!API.demo && (files.length < 3 || files.length > 5 || files.some(function (f) { return f.size > 10485760 || TYPES.indexOf(f.type) === -1; }))) { error = 'studio_e_photos'; return render(); }
+    if (!API.demo && !API.test && (files.length < 3 || files.length > 5 || files.some(function (f) { return f.size > 10485760 || TYPES.indexOf(f.type) === -1; }))) { error = 'studio_e_photos'; return render(); }
     if (!typed.ok || name.length < 2) { error = 'studio_e_consent'; return render(); }
     if (API.demo) return act('photos-done');
-    run(API.call('photo-urls', { token: token, consent: { ok: true, name: name, version: CONSENT_VERSION }, types: files.map(function (f) { return f.type; }) }).then(function (r) {
+    if (API.test && !files.length) {
+      return run(fetch('/assets/studio/faces.webp').then(function (r) { return r.blob(); }).then(function (b) { files = [b, b, b]; return upload(name); }));
+    }
+    run(upload(name));
+  }
+  function upload(name) {
+    return API.call('photo-urls', { token: token, consent: { ok: true, name: name, version: CONSENT_VERSION }, types: files.map(function (f) { return f.type; }) }).then(function (r) {
       return Promise.all(files.map(function (f, i) {
         return fetch(r.urls[i], { method: 'PUT', headers: { 'Content-Type': f.type }, body: f }).then(function (x) { if (!x.ok) throw new Error('upload'); });
       }));
-    }).then(function () { return API.call('photos-done', { token: token }); }).then(function (r) { files = []; return r; }));
+    }).then(function () { return API.call('photos-done', { token: token }); }).then(function (r) { files = []; return r; });
   }
   function share(f) {
     var url = S.filmUrl(f.code);

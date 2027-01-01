@@ -823,6 +823,7 @@
     studio_frame_line: "Framed poster and delivery",
     studio_total: "Total",
     studio_test_note: "Test version: nothing is charged, and nothing you type leaves this phone.",
+    studio_card_note: "Payment test: use the fake card 4242 4242 4242 4242, any future date and any code. No real money. Please use an invented first name.",
     studio_pick_one: "Choose a film to continue",
     studio_continue: "Continue",
     studio_tv: "Watch on the TV",
