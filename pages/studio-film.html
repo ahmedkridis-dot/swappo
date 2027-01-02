@@ -6,8 +6,6 @@
   <!-- Served at /f/<id> (vercel.json): the address printed in the QR codes. It must never change. -->
   <base href="/">
   <script>/* swp-app-boot: inside the mobile app (Capacitor) only — full-screen viewport + app class before the first paint */(function(){try{var c=window.Capacitor,n=!!(c&&c.isNativePlatform&&c.isNativePlatform()),s=false;try{s=!/[?&]app=0/.test(location.search)&&(localStorage.getItem('swp_app_sim')==='1'||/[?&]app=1/.test(location.search))}catch(e){}if(n||s){var m=document.querySelector('meta[name="viewport"]');if(m&&!/viewport-fit/.test(m.content))m.content+=', viewport-fit=cover';var h=document.documentElement;h.classList.add('swp-app');if(n)h.classList.add('swp-native')}}catch(e){}})();</script>
-  <!-- Test version: remove noindex on pages/studio.html (and add the page to
-       api/sitemap.js and middleware.js) the day orders open. -->
   <meta name="robots" content="noindex, nofollow">
   <title>A film by Swappo Studio</title>
   <meta name="description" content="Scan, press play: a film where the child is the hero.">

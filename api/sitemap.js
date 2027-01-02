@@ -64,7 +64,9 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     return res.end('Sitemap temporarily unavailable');
   }
-  const urls = [].concat(...TRANSLATED.map(translatedUrls), ENGLISH.map((p) => '<url><loc>' + esc(SITE + p) + '</loc></url>'), items.map(itemUrl));
+  // Swappo Studio joins the list the day it opens (same switch as middleware.js).
+  const translated = process.env.STUDIO_OPEN === '1' ? TRANSLATED.concat('/pages/studio.html') : TRANSLATED;
+  const urls = [].concat(...translated.map(translatedUrls), ENGLISH.map((p) => '<url><loc>' + esc(SITE + p) + '</loc></url>'), items.map(itemUrl));
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');

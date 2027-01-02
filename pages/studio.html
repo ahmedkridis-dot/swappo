@@ -4,12 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>/* swp-app-boot: inside the mobile app (Capacitor) only — full-screen viewport + app class before the first paint */(function(){try{var c=window.Capacitor,n=!!(c&&c.isNativePlatform&&c.isNativePlatform()),s=false;try{s=!/[?&]app=0/.test(location.search)&&(localStorage.getItem('swp_app_sim')==='1'||/[?&]app=1/.test(location.search))}catch(e){}if(n||s){var m=document.querySelector('meta[name="viewport"]');if(m&&!/viewport-fit/.test(m.content))m.content+=', viewport-fit=cover';var h=document.documentElement;h.classList.add('swp-app');if(n)h.classList.add('swp-native')}}catch(e){}})();</script>
-  <!-- Test version: remove noindex on pages/studio.html (and add the page to
-       api/sitemap.js and middleware.js) the day orders open. -->
+  <!-- noindex until the launch: middleware.js turns it into "index" when STUDIO_OPEN=1. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Swappo Studio | Films where your child is the hero</title>
   <meta name="description" content="Personalised films where your child is the hero, opened with a QR code or a framed poster. Made in the UAE by Swappo.">
   <link rel="canonical" href="https://www.swappo.ae/pages/studio.html">
+  <link rel="alternate" hreflang="en" href="https://www.swappo.ae/pages/studio.html">
+  <link rel="alternate" hreflang="fr" href="https://www.swappo.ae/pages/studio.html?lang=fr">
+  <link rel="alternate" hreflang="ar" href="https://www.swappo.ae/pages/studio.html?lang=ar">
+  <link rel="alternate" hreflang="ur" href="https://www.swappo.ae/pages/studio.html?lang=ur">
+  <link rel="alternate" hreflang="ru" href="https://www.swappo.ae/pages/studio.html?lang=ru">
+  <link rel="alternate" hreflang="x-default" href="https://www.swappo.ae/pages/studio.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swappo Studio">
   <meta property="og:title" content="Swappo Studio | Films where your child is the hero">

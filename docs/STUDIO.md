@@ -13,9 +13,9 @@ Films personnalisés vendus par Swappo. Pages : `pages/studio.html`, `studio-ord
 - **Textes** : clés `studio_*` dans `js/i18n/*.js`. Le texte de l'accord parental est `studio_t_consent` ; s'il change, changer aussi `CONSENT_VERSION` dans `js/studio-track.js` et dans `supabase/functions/studio/index.ts`.
 
 ## Accès avant le lancement
-`middleware.js` répond 404 sur swappo.ae pour toutes les pages Studio. Les boutons et liens des pages publiques sont dans des commentaires `<!--studio: … :studio-->`. Les aperçus Vercel, déjà protégés, montrent tout.
+`middleware.js` répond 404 sur swappo.ae pour toutes les pages Studio, leurs images, vidéos, scripts et styles, et pour ce guide. Seuls les textes `studio_*` des dictionnaires restent lisibles dans `js/i18n/`. Les boutons et liens des pages publiques sont dans des commentaires `<!--studio: … :studio-->`. Les aperçus Vercel, déjà protégés, montrent tout.
 - `STUDIO_PREVIEW_KEY` (Vercel, 24 caractères au moins) : ouvrir une fois `/pages/studio.html?studio_key=…` donne l'accès pendant 30 jours sur cet appareil.
-- `STUDIO_OPEN=1` (Vercel) : ouvert à tous.
+- `STUDIO_OPEN=1` (Vercel) : ouvert à tous, sauf ce guide et la page d'essai WhatsApp, qui demandent toujours la clé.
 
 ## Mise en service, dans cet ordre
 Chaque étape touche la production : il faut l'accord d'Ahmed.
@@ -23,9 +23,9 @@ Chaque étape touche la production : il faut l'accord d'Ahmed.
 2. Déployer la fonction : `supabase functions deploy studio --no-verify-jwt`.
 3. Essai sans argent réel : secret `STUDIO_STRIPE_KEY` = clé **de test** Stripe, endpoint Stripe de test vers `/functions/v1/studio` (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `charge.refunded`), secret `STUDIO_WEBHOOK_SECRET`. Passer `sales: 'open'` dans le catalogue sur la branche de test et payer avec 4242 4242 4242 4242.
 4. Ventes réelles : même endpoint en mode réel, nouveau `STUDIO_WEBHOOK_SECRET`, retirer `STUDIO_STRIPE_KEY` (la clé de Swappo Pro est alors utilisée) et mettre `STUDIO_OPEN=1` dans les secrets de la fonction. Sans ce dernier, elle refuse tout paiement réel.
-5. Ouvrir les pages : `STUDIO_OPEN=1` sur Vercel, ou retirer les marques de commentaire. Retirer alors `noindex` de `studio.html`, puis l'ajouter à `api/sitemap.js` et à `middleware.js`.
+5. Ouvrir les pages : `STUDIO_OPEN=1` sur Vercel, puis redéployer. Le bouton, les liens, les parties Studio des conditions et de la confidentialité, l'ouverture à Google (`studio.html` en 5 langues) et le sitemap suivent tous ce seul réglage.
 
-À régler avant l'étape 4 : accord d'un juriste sur les photos d'enfants, partie Studio des conditions et de la confidentialité, prix définitifs (`pricesFinal: true`), taille maximale des fichiers Supabase (un film de 15 minutes peut dépasser la limite de l'offre actuelle ; `video_path` accepte aussi une adresse `https://` d'un autre hébergeur).
+À régler avant l'étape 4 : accord d'un juriste sur les photos d'enfants, relecture de la partie Studio des conditions (17b) et de la confidentialité (11b), rédigées mais pas validées, règles de remboursement et délais de livraison (écrits nulle part sur le site), prix définitifs (`pricesFinal: true`), taille maximale des fichiers Supabase (un film de 15 minutes peut dépasser la limite de l'offre actuelle ; `video_path` accepte aussi une adresse `https://` d'un autre hébergeur).
 
 ## Suivre une commande
 Table `studio_orders`, colonne `status`. Le parent reçoit un email aux étapes marquées ✉.
