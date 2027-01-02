@@ -26,18 +26,6 @@ html.studio, .studio-door, .studio-iris.to-studio {
   --st-cta-dark: #A83407;
   --st-night: 20, 12, 44;
 }
-/* First colour, all orange. To come back to it, put class="studio studio-orange"
-   on <html> in the Studio pages; to compare, add ?tone=orange to an address. */
-html.studio-orange, html.studio-orange .studio-door, html.studio-orange .studio-iris.to-studio {
-  --primary: #CF430A;
-  --primary-dark: #A83407;
-  --primary-darker: #7E2705;
-  --primary-light: #FFF0E8;
-  --primary-lighter: #FFF7F2;
-  --teal-light: #FFB48A;
-  --st-rgb: 207, 67, 10;
-  --st-night: 22, 14, 26;
-}
 
 /* ── Switch between the two universes ── */
 .studio-switch { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: #F0F0F0; }

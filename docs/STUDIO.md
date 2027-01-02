@@ -9,7 +9,7 @@ Films personnalisés vendus par Swappo. Pages : `pages/studio.html`, `studio-ord
 - **Affiche imprimée** : même image (ou `print:`, au format 2:3, si celle de la carte est différente). Titre en deux lignes : `studio_p_<id>` dans les 5 langues. Le prénom du client et le petit QR code en bas à droite sont posés par `poster()` dans `js/studio.js`.
 - **Images du cadre** : `room-near.webp` et `room-wall.webp`, qualité photo, faites avec le modèle libre FLUX.2 klein 4B (licence Apache 2.0), cadre vide. La feuille y est redressée en rectangle 2:3 et l'affiche du client est posée dessus (`.st-hung`, en pourcentages). Changer de cadre = refaire ces deux images avec le cadre réellement livré (scripts et textes : `/mnt/project-files/swappo-studio/cadre-photo/`).
 - **Règle** : toute image d'un personnage fait d'après un vrai enfant reste hors de ce dépôt public tant que le parent n'a pas signé son accord.
-- **Couleur** : haut de `css/swappo-studio.css`. Violet nuit par défaut ; `class="studio studio-orange"` remet l'orange. `?tone=orange` et `?tone=violet` servent à comparer.
+- **Couleur** : violet nuit, choisi par Ahmed le 2 janvier 2027. Réglée en haut de `css/swappo-studio.css` ; l'orange ne sert qu'aux boutons.
 - **Textes** : clés `studio_*` dans `js/i18n/*.js`. Le texte de l'accord parental est `studio_t_consent` ; s'il change, changer aussi `CONSENT_VERSION` dans `js/studio-track.js` et dans `supabase/functions/studio/index.ts`.
 
 ## Accès avant le lancement

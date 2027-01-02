@@ -10,12 +10,6 @@
   var root = document.documentElement;
   var inStudio = root.classList.contains('studio');
 
-  // ?tone=orange or ?tone=violet: compare the two colours while the choice is open.
-  try {
-    var tone = new URLSearchParams(location.search).get('tone') || sessionStorage.getItem('studio-tone');
-    if (tone) { sessionStorage.setItem('studio-tone', tone); root.classList.toggle('studio-orange', tone === 'orange'); }
-  } catch (e) { /* private mode */ }
-
   function build(place) {
     var el = document.createElement('div');
     el.className = 'studio-switch studio-switch--' + place;
