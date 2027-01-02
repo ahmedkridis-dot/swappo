@@ -36,7 +36,7 @@
   function qr(code) { return typeof qrcode === 'function' ? qrOf(code).createSvgTag({ cellSize: 4, margin: 0, scalable: true }) : ''; }
   // The printed poster: the child's name and the title of the film at the top, a
   // small QR code at the bottom right. Everything scales with the poster's width.
-  var WIDTH = { key: .8, guardian: .43, moon: .98, dino: .4, lanterns: .8 }, CAP = { key: 9, guardian: 15, moon: 9.5, dino: 18, lanterns: 9 };
+  var WIDTH = { key: .8, guardian: .43, moon: .98, dino: .4, lanterns: .8 }, CAP = { key: 11, guardian: 15, moon: 9.5, dino: 18, lanterns: 10.5 };
   function poster(f, kid, code) {
     var lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'en';
     function size(text, cap) {                 // widest letter size that keeps the line on the poster

@@ -180,6 +180,7 @@ html.studio .section-title { margin: 0 0 10px; color: #171717; text-align: start
 .st-poster-title small, .st-poster-title b { display: block; font-weight: 700; }
 .st-poster-title small { margin-bottom: 1.5cqw; }
 html:not([dir="rtl"]) .st-poster-title { letter-spacing: .02em; }
+.st-poster--key .st-poster-title { top: 8cqw; line-height: 1.2; }
 .st-poster--guardian { color: #FAC468; font-family: 'St Tall', 'St Arabic', sans-serif; }
 .st-poster--moon { color: #F4F0E8; font-family: 'St Wide', 'St Arabic', sans-serif; }
 .st-poster--moon .st-poster-title { top: 22cqw; }
@@ -194,10 +195,11 @@ html:not([dir="rtl"]) .st-poster-title { letter-spacing: .02em; }
 .st-room > span { position: relative; display: block; }
 .st-room > span > img { display: block; width: 100%; height: auto; }
 .st-hung { position: absolute; mix-blend-mode: multiply; }
+.st-hung::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .07)); box-shadow: inset 0 0 5px rgba(0, 0, 0, .35); }   /* daylight on the print */
 .st-room--near > span { aspect-ratio: 4 / 5; }
-.st-room--near .st-hung { left: 24.9%; top: 11.45%; width: 50.3%; }
+.st-room--near .st-hung { left: 29.95%; top: 13.95%; width: 45.15%; }
 .st-room--wall > span { aspect-ratio: 5 / 4; }
-.st-room--wall .st-hung { left: 40.35%; top: 16.9%; width: 19.3%; }
+.st-room--wall .st-hung { left: 40.45%; top: 12.45%; width: 19.05%; }
 .st-wall-shot { display: block; color: inherit; text-decoration: none; }
 .st-wall { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; max-width: 1080px; margin: 0 auto; }
 .st-wall .st-head { margin-bottom: 20px; }
@@ -300,8 +302,6 @@ html.studio .form-input { min-height: 50px; font-size: 16px; }
 .st-recv-films button[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); }
 @media (max-width: 640px) {
   #st-recv-room { grid-template-columns: 1fr; }
-  .st-recv .st-room--near { aspect-ratio: 1; }
-  .st-recv .st-room--near > span { margin-top: -7%; }
 }
 .st-option { display: flex; gap: 14px; align-items: center; margin: 0 0 24px; padding: 16px 18px; border: 1px solid #E5E7EB; border-radius: 16px; cursor: pointer; }
 .st-option input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--primary); cursor: pointer; }
