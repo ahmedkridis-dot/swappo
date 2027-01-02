@@ -78,6 +78,7 @@
   <link rel="stylesheet" href="css/swappo-visual.css">
   <link rel="stylesheet" href="css/swappo-modern-2026.css">
   <link rel="stylesheet" href="css/landing-upgrade.css">
+  <!--studio: <link rel="stylesheet" href="css/swappo-studio.css"> :studio-->
   <!-- FA split load: solid + regular + brands (avoids FOUC by loading
        synchronously; still ~20 KB lighter than all.min.css) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -311,6 +312,19 @@
     </div>
   </section>
 
+  <!--studio: <section class="studio-door-section">
+    <div class="container">
+      <a class="studio-door" href="/pages/studio.html" data-universe="studio">
+        <div class="studio-door-text">
+          <h2>Swappo Studio</h2>
+          <p data-i18n="studio_door_text">Films where your child is the hero. Pick a story, we put your child in it.</p>
+          <span class="btn-pill btn-pill-teal" data-i18n="studio_door_cta">Enter the Studio</span>
+        </div>
+        <img src="/assets/studio/lanterns.webp" alt="" width="1100" height="623" loading="lazy">
+      </a>
+    </div>
+  </section> :studio-->
+
   <!-- ========== GIFT CORNER TEASER ========== -->
   <section class="reveal" style="padding:60px 0;background:linear-gradient(135deg, #FFF5F5 0%, #f0fdfd 100%);">
     <div class="container" style="text-align:center;">
@@ -504,6 +518,7 @@
             <li><a href="pages/giveaway.html" data-i18n="footer_free_giveaways">Free giveaways</a></li>
             <li><a href="pages/publier.html" data-i18n="footer_list_item">List an item</a></li>
             <li><a href="pages/pricing.html" data-i18n="footer_pricing">Pricing</a></li>
+            <!--studio: <li><a href="pages/studio.html">Swappo Studio</a></li> :studio-->
           </ul>
         </div>
         <div class="footer-col">
@@ -563,6 +578,7 @@
   <script src="js/swappo-modern-2026.js" defer></script>
   <script src="js/i18n/en.js" defer></script>
   <script src="js/i18n.js" defer></script>
+  <!--studio: <script src="js/studio-switch.js" defer></script> :studio-->
   <script src="js/app-shell.js" defer></script>
   <script src="js/register-sw.js" defer></script>
   <script>

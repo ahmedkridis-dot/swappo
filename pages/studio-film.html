@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="studio">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Served at /f/<id> (vercel.json): the address printed in the QR codes. It must never change. -->
+  <base href="/">
+  <script>/* swp-app-boot: inside the mobile app (Capacitor) only — full-screen viewport + app class before the first paint */(function(){try{var c=window.Capacitor,n=!!(c&&c.isNativePlatform&&c.isNativePlatform()),s=false;try{s=!/[?&]app=0/.test(location.search)&&(localStorage.getItem('swp_app_sim')==='1'||/[?&]app=1/.test(location.search))}catch(e){}if(n||s){var m=document.querySelector('meta[name="viewport"]');if(m&&!/viewport-fit/.test(m.content))m.content+=', viewport-fit=cover';var h=document.documentElement;h.classList.add('swp-app');if(n)h.classList.add('swp-native')}}catch(e){}})();</script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>A film by Swappo Studio</title>
+  <meta name="description" content="Scan, press play: a film where the child is the hero.">
+  <link rel="canonical" href="https://www.swappo.ae/f/demo">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swappo Studio">
+  <meta property="og:title" content="A film by Swappo Studio">
+  <meta property="og:description" content="Scan, press play: a film where the child is the hero.">
+  <meta property="og:url" content="https://www.swappo.ae/f/demo">
+  <meta property="og:image" content="https://www.swappo.ae/assets/studio/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#3B2178">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/x-icon" href="/assets/brand/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/swappo-logo-32.png">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/swappo-visual.css">
+  <link rel="stylesheet" href="/css/swappo-modern-2026.css">
+  <link rel="stylesheet" href="/css/landing-upgrade.css">
+  <link rel="stylesheet" href="/css/swappo-studio.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-[\w-]+-auth-token$/.test(k)&&localStorage.getItem(k)){document.documentElement.classList.add("swp-auth-in");return;}}document.documentElement.classList.add("swp-auth-out");}catch(e){}})();</script>
+</head>
+<body>
+  <a href="/f/demo#main" class="skip-link" data-i18n="skip_to_content">Skip to content</a>
+  <nav class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="/pages/studio.html" class="site-logo">Swappo Studio</a>
+        <div class="navbar-actions">
+        </div>
+        <button class="navbar-toggle" aria-label="Open menu" data-i18n-aria-label="action_open_menu"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="st-screening" id="main">
+    <div id="st-film-none" hidden>
+      <h1 id="st-none-title"></h1>
+      <p id="st-none-text"></p>
+    </div>
+    <div id="st-film-box" hidden>
+    <video class="st-video" id="st-film" controls playsinline preload="metadata" x-webkit-airplay="allow" aria-label="Film"></video>
+    <h1 id="st-film-title">Rayan and the Night of Lanterns</h1>
+    <p id="st-film-star">Starring Rayan</p>
+    <p class="st-note" id="st-film-demo" hidden data-i18n="studio_trailer_note">A 10-second excerpt. Rayan is an imaginary child, created for this demonstration.</p>
+    <div class="st-actions">
+      <button type="button" class="btn-pill btn-pill-outline" id="st-tv-btn" aria-expanded="false" aria-controls="st-tv-help"><i class="fas fa-tv" aria-hidden="true"></i> <span data-i18n="studio_tv">Watch on the TV</span></button>
+    </div>
+    <div class="st-tv" id="st-tv-help" hidden>
+      <h2 data-i18n="studio_tv_help_title">Is your TV not in the list?</h2>
+      <p data-i18n="studio_tv_help">Put the phone and the TV on the same Wi-Fi, then turn on screen mirroring on the phone (Screen Mirroring, Smart View or Cast) and start the film.</p>
+    </div>
+    </div>
+    <div class="st-cta">
+      <h2 data-i18n="studio_cta_title">And your child?</h2>
+      <p data-i18n="studio_cta_text">They can be the hero of the next film.</p>
+      <a href="/pages/studio-order.html" class="btn-pill btn-pill-teal" data-i18n="studio_cta_btn">Make your child the hero</a>
+    </div>
+    <h2 class="section-title" style="margin:40px 0 18px;font-size:1.5rem !important;" data-i18n="studio_other_films">Other films</h2>
+    <div class="st-films" id="st-films" data-others></div>
+  </main>
+
+  <script src="/js/source-tag.js" defer></script>
+  <script src="/js/platform.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/a11y-helpers.js" defer></script>
+  <script src="/js/cookie-consent.js" defer></script>
+  <script src="/js/app.js" defer></script>
+  <script src="/js/i18n/en.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/vendor/qrcode.min.js" defer></script>
+  <script src="/js/studio-catalog.js" defer></script>
+  <script src="/js/studio-api.js" defer></script>
+  <script src="/js/studio.js" defer></script>
+  <script src="/js/studio-switch.js" defer></script>
+  <script src="/js/app-shell.js" defer></script>
+  <script src="/js/register-sw.js" defer></script>
+</body>
+</html>

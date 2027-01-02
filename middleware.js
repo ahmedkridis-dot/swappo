@@ -15,7 +15,10 @@
 // translated head, so that Google can index each language (hreflang).
 
 export const config = {
-  matcher: ['/', '/pages/product.html', '/pages/catalogue.html', '/pages/giveaway.html', '/pages/pricing.html'],
+  matcher: ['/', '/pages/product.html', '/pages/catalogue.html', '/pages/giveaway.html', '/pages/pricing.html',
+    '/index.html', '/pages/terms.html', '/pages/privacy.html',   // Studio parts of public pages
+    '/pages/:studio(studio.*)', '/f/:path*', '/assets/studio/:path*', '/video/:studio(studio.*)',
+    '/js/:studio(studio.*)', '/css/:studio(swappo-studio.*)', '/docs/:studio(STUDIO.*)'],
 };
 
 const SUPABASE_URL = 'https://cbhdjqionkvqiflmqchu.supabase.co';
@@ -173,18 +176,73 @@ const HEADS = {
     ur: ['قیمتیں: مفت اشتہارات اور Swappo Pro | Swappo', 'Swappo پر مفت اشتہار لگائیں، تبادلہ کریں، خریدیں اور بیچیں۔ Swappo Pro کی قیمت 29 درہم ماہانہ ہے، جس میں بوسٹس، تحفوں کی زیادہ درخواستیں اور اشتہارات سے پاک استعمال شامل ہے۔'],
     ru: ['Цены: бесплатные объявления и Swappo Pro | Swappo', 'Размещайте, обменивайте, покупайте и продавайте на Swappo бесплатно. Swappo Pro стоит 29 AED в месяц: продвижение объявлений, больше заявок на подарки и без рекламы.'],
   },
+  '/pages/studio.html': {
+    fr: ['Swappo Studio | Des films dont votre enfant est le héros', 'Des films personnalisés dont votre enfant est le héros, à ouvrir avec un QR code ou une affiche encadrée. Créés aux Émirats par Swappo.'],
+    ar: ['Swappo Studio | أفلام بطلها طفلكم', 'أفلام مخصّصة بطلها طفلكم، تُفتح برمز QR أو بملصق مؤطَّر. من إنتاج Swappo في الإمارات.'],
+    ur: ['Swappo Studio | فلمیں جن کا ہیرو آپ کا بچہ ہے', 'خاص آپ کے بچے کے لیے بنی فلمیں جن کا ہیرو وہ خود ہے، QR کوڈ یا فریم شدہ پوسٹر سے کھلتی ہیں۔ متحدہ عرب امارات میں Swappo کی پیشکش۔'],
+    ru: ['Swappo Studio | Фильмы, где ваш ребёнок — главный герой', 'Персональные фильмы, где главный герой — ваш ребёнок. Открываются по QR-коду или с постера в раме. Сделано в ОАЭ, Swappo.'],
+  },
 };
 
 function rewriteLang(html, path, lang) {
   const [title, desc] = HEADS[path][lang];
   const h = rewriteHead(html, { title, desc, pageUrl: SITE + path + '?lang=' + lang });
-  return swap(h, /<html[^>]*>/i, '<html lang="' + lang + '" dir="' + (RTL.includes(lang) ? 'rtl' : 'ltr') + '">');
+  // Everything else on <html> stays (class="studio" carries the Studio colours).
+  return h.replace(/<html([^>]*)>/i, (_, attrs) => '<html lang="' + lang + '" dir="' + (RTL.includes(lang) ? 'rtl' : 'ltr') + '"' + attrs.replace(/\s(lang|dir)="[^"]*"/gi, '') + '>');
 }
 
+// ── Swappo Studio: closed to visitors until the launch ──
+// On swappo.ae its pages, films and images answer 404, and the public pages
+// keep their Studio parts (button, entrance, links) inside an HTML comment:
+// <!--studio: … :studio-->. They come out of it only for people allowed in:
+//   - everybody on Vercel previews, which are already protected;
+//   - whoever opened /pages/studio.html?studio_key=<STUDIO_PREVIEW_KEY> once;
+//   - everybody when STUDIO_OPEN=1. (Once launched for good, remove the comment
+//     marks from the pages: they can then be served without this rewrite.)
+const STUDIO_PATH = /^\/(pages\/studio|f\/|assets\/studio\/|video\/studio|js\/studio|css\/swappo-studio|docs\/STUDIO)/;
+// Never for the public, even after the launch: our guide and the WhatsApp test page.
+const STUDIO_INTERNAL = /^\/(docs\/STUDIO|pages\/studio-whatsapp)/;
+const STUDIO_HOSTS = ['/', '/index.html', '/pages/catalogue.html', '/pages/giveaway.html', '/pages/terms.html', '/pages/privacy.html'];
+const STUDIO_LANDING = '/pages/studio.html';
+
+function studioKey() {
+  const key = process.env.STUDIO_PREVIEW_KEY || '';
+  return key.length >= 24 ? key : null;
+}
+function studioAllowed(req, internal) {
+  const where = process.env.VERCEL_ENV;
+  if (where === 'preview' || where === 'development' || (process.env.STUDIO_OPEN === '1' && !internal)) return true;
+  const key = studioKey();
+  return !!key && (req.headers.get('cookie') || '').split(/;\s*/).includes('swp_studio=' + encodeURIComponent(key));
+}
+function studioGate(req, url) {
+  const key = studioKey();
+  if (key && url.searchParams.get('studio_key') === key) {
+    url.searchParams.delete('studio_key');
+    return new Response(null, { status: 302, headers: {
+      location: url.pathname + url.search, 'cache-control': 'no-store',
+      'set-cookie': 'swp_studio=' + encodeURIComponent(key) + '; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax',
+    } });
+  }
+  if (studioAllowed(req, STUDIO_INTERNAL.test(url.pathname))) return undefined;
+  return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Swappo</title><p>Page not found. <a href="/">Swappo</a></p>', {
+    status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+// After the launch the entrance page is open to Google, with a head per language.
+async function studioLanding(url) {
+  const html = await staticPage(url, STUDIO_LANDING);
+  if (!html) return undefined;
+  const lang = url.searchParams.get('lang') || '';
+  const open = swap(html, /<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="index, follow">');
+  return htmlResponse(Object.hasOwn(HEADS[STUDIO_LANDING], lang) ? rewriteLang(open, STUDIO_LANDING, lang) : open, 'studio-open');
+}
+function showStudio(html) { return html.replace(/<!--studio:([\s\S]*?):studio-->/g, (_, inner) => inner); }
+
 // The static page itself, fetched with our own UA so this middleware passes it through.
-async function staticPage(url, path) {
+async function staticPage(url, path, cookie) {
   // Never follow a redirect: on protected previews it leads to Vercel's login page.
-  const page = await fetch(new URL(path === '/' ? '/index.html' : path, url.origin), { headers: { 'user-agent': RENDERER_UA }, redirect: 'manual' });
+  const page = await fetch(new URL(path === '/' ? '/index.html' : path, url.origin), { headers: { 'user-agent': RENDERER_UA, ...(cookie ? { cookie } : {}) }, redirect: 'manual' });
   return page.status === 200 ? page.text() : null;
 }
 
@@ -203,11 +261,25 @@ export default async function middleware(req) {
   const url = new URL(req.url);
   const path = url.pathname;
   const ua = req.headers.get('user-agent') || '';
+  if (STUDIO_PATH.test(path)) {                              // before anything a visitor could fake
+    const closed = studioGate(req, url);
+    if (closed || process.env.STUDIO_OPEN !== '1' || path !== STUDIO_LANDING || ua.includes(RENDERER_UA)) return closed;
+    try { return await studioLanding(url); } catch (_) { return undefined; }
+  }
   if (ua.includes(RENDERER_UA)) return;
 
   try {
     if (path !== '/pages/product.html') {
       const lang = url.searchParams.get('lang') || '';
+      if (STUDIO_HOSTS.includes(path) && studioAllowed(req)) {
+        // The cookie opens protected previews; the answer is for this person only.
+        const page = await staticPage(url, path, req.headers.get('cookie'));
+        if (!page) return;
+        const html = showStudio(page), home = path === '/index.html' ? '/' : path;
+        const res = htmlResponse(HEADS[home] && Object.hasOwn(HEADS[home], lang) ? rewriteLang(html, home, lang) : html, 'studio');
+        res.headers.set('cache-control', 'private, no-store');
+        return res;
+      }
       if (!HEADS[path] || !Object.hasOwn(HEADS[path], lang)) return; // English → static file
       const html = await staticPage(url, path);
       return html ? htmlResponse(rewriteLang(html, path, lang), 'lang') : undefined;
