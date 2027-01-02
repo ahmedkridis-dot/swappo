@@ -429,7 +429,7 @@
         <div class="why-card card-hover">
           <div class="why-icon">&#x1F49A;</div>
           <h3 data-i18n="why_community_title">Community First</h3>
-          <p data-i18n="why_community_desc">Join thousands already swapping in the UAE.</p>
+          <p data-i18n="why_community_desc">Swap with people near you, all across the UAE.</p>
         </div>
       </div>
     </div>
@@ -527,8 +527,6 @@
             <li><a href="pages/impact.html" data-i18n="footer_about">About</a></li>
             <li><a href="pages/impact.html" data-i18n="impact_nav">Our Impact</a></li>
             <li><a href="pages/support.html" data-i18n="footer_support">Help &amp; Support</a></li>
-            <li><a href="#" data-i18n="footer_blog" onclick="event.preventDefault();if(window.DemoNotifications)DemoNotifications.showToast('Blog coming soon! 📝','info')">Blog</a></li>
-            <li><a href="#" data-i18n="footer_careers" onclick="event.preventDefault();if(window.DemoNotifications)DemoNotifications.showToast('Careers page coming soon! 💼','info')">Careers</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -541,7 +539,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Swappo. All rights reserved. UAE</span>
+        <span>© 2027 Swappo. All rights reserved. UAE</span>
         <p class="footer-legal-line" style="font-size:11px;color:var(--text-muted,#9CA3AF);margin:4px 0 0;line-height:1.5;" data-i18n="footer_legal_entity">Hannibal General Trading L.L.C - S.P.C · Abu Dhabi, UAE · TDRA e-activity licence NOL-26-100000206</p>
         <div class="footer-social">
           <a href="https://instagram.com/swappoae" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
@@ -928,7 +926,7 @@
       // Add floating button
       var btn = document.createElement('button');
       btn.className = 'surprise-me-btn';
-      btn.innerHTML = '<i class="fas fa-dice"></i> Surprise Me!';
+      btn.innerHTML = '<i class="fas fa-dice"></i> <span data-i18n="surprise_me">' + (typeof t === 'function' ? t('surprise_me') : 'Surprise Me!') + '</span>';
       btn.onclick = function() { showSurprise(); };
       document.body.appendChild(btn);
 

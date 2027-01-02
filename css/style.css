@@ -1139,7 +1139,7 @@ a.site-logo:hover { color: #078A91 !important; }
 .footer { border-top: 1px solid var(--border); padding: 40px 0 24px; background: white; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 32px; }
 .footer-brand p { color: var(--text-muted); font-size: 0.85rem; margin-top: 8px; line-height: 1.6; }
-.footer-col h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+.footer-col h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 14px; color: #fff; }
 .footer-col ul { list-style: none; }
 .footer-col ul li { margin-bottom: 8px; }
 .footer-col ul li a { color: var(--text-muted); font-size: 0.82rem; transition: color var(--dur-fast) ease; }
@@ -1406,6 +1406,7 @@ a.site-logo:hover { color: #078A91 !important; }
 
   /* ── Surprise Me FAB ── */
   .surprise-me-btn { bottom: 16px !important; right: 12px !important; padding: 10px 16px !important; font-size: 13px !important; }
+  [dir="rtl"] .surprise-me-btn { right: auto !important; left: 12px !important; }
 }
 
 @media (max-width: 480px) {
@@ -1598,7 +1599,7 @@ html { overflow-x: hidden; overflow-x: clip; }
   }
   .navbar .navbar-actions a[data-i18n="join_swap"] { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
   .navbar .site-logo { flex-shrink: 0; }
-  .navbar .navbar-toggle { flex-shrink: 0; }
+  .navbar .navbar-toggle { flex-shrink: 0; min-width: 40px; min-height: 44px; margin-inline-start: auto; }
 }
 
 /* Language switcher inside the ☰ drawer (phones) */
@@ -1609,3 +1610,8 @@ html { overflow-x: hidden; overflow-x: clip; }
 }
 .mobile-menu-langs button.active { border-color: var(--primary, #09B1BA); color: var(--primary, #09B1BA); background: var(--primary-light, #E6F7F8); }
 html.swp-auth-in .mobile-menu-footer a[data-mm-join] { display: none; }
+
+/* iPhone zooms the whole page when a field under 16px gets the focus. */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}

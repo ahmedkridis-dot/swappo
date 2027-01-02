@@ -268,7 +268,8 @@
 
         @media (max-width: 480px) {
             .giveaway-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
             }
         }
 
@@ -446,6 +447,16 @@
             pointer-events: none;
         }
 
+        @media (max-width: 480px) {
+            .giveaway-card { display: flex; flex-direction: column; }
+            .giveaway-card-content { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+            .giveaway-card-button { margin-top: auto; min-height: 44px; }
+            .giveaway-card-offer, .giveaway-card-donor { display: none; }
+            .giveaway-free-badge { top: auto; bottom: 8px; left: 8px; }
+            .giveaway-favorite { top: 8px; right: 8px; }
+            .giveaway-favorite.giveaway-share { right: 50px !important; }
+        }
+
         /* Info Section */
         .info-section {
             margin-bottom: 60px;
@@ -599,43 +610,14 @@
             }
         }
 
-        /* Access Control — blurred overlay for guests */
-        .guest-overlay {
-            position: relative;
+        /* Sign-up strip above the gifts for visitors who are not signed in */
+        .guest-strip {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+            margin-bottom: 20px; padding: 14px 18px;
+            background: #FFF5F5; border: 1px solid #FFD5D5; border-radius: 14px;
         }
-
-        .guest-overlay .giveaway-grid,
-        .guest-overlay .filter-bar {
-            filter: blur(6px);
-            pointer-events: none;
-            user-select: none;
-        }
-
-        .guest-overlay-message {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 10;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 40px 48px;
-            border-radius: 16px;
-            text-align: center;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-        }
-
-        .guest-overlay-message h2 {
-            font-size: 22px;
-            font-weight: 700;
-            color: #1a1a1a;
-            margin: 0 0 12px 0;
-        }
-
-        .guest-overlay-message p {
-            font-size: 15px;
-            color: #666;
-            margin: 0 0 20px 0;
-        }
+        .guest-strip strong { display: block; font-size: 15px; color: #1a1a1a; }
+        .guest-strip span { font-size: 13px; color: #555; }
 
         /* Badge requirement message */
         .badge-required-message {
@@ -924,7 +906,7 @@
                 </select>
             </div>
 
-            <!-- Items area (may get blurred overlay for guests) -->
+            <!-- Items area (a sign-up strip is added on top for guests) -->
             <div id="items-area">
                 <!-- Giveaway Grid — filled dynamically -->
                 <div class="giveaway-grid" id="giveaway-grid"></div>
@@ -1002,7 +984,6 @@
             <ul>
               <li><a href="catalogue.html" data-i18n="footer_browse_items">Browse items</a></li>
               <li><a href="giveaway.html" data-i18n="footer_free_giveaways">Free giveaways</a></li>
-              
             <li><a href="transport.html" data-i18n="truck_footer_link">Find a Truck</a></li>
               <li><a href="pricing.html" data-i18n="footer_pricing">Pricing</a></li>
             </ul>
@@ -1013,7 +994,6 @@
               <li><a href="impact.html" data-i18n="footer_about">About</a></li>
               <li><a href="impact.html" data-i18n="impact_nav">Our Impact</a></li>
               <li><a href="support.html" data-i18n="footer_support">Help &amp; Support</a></li>
-              <li><a href="#" data-i18n="footer_blog" onclick="event.preventDefault();Toast.show('Blog coming soon! 📝','info')">Blog</a></li>
             </ul>
           </div>
           <div class="footer-col">
@@ -1027,7 +1007,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span>&copy; 2026 Swappo. All rights reserved. UAE</span>
+          <span>&copy; 2027 Swappo. All rights reserved. UAE</span>
           <p class="footer-legal-line" style="font-size:11px;color:var(--text-muted,#9CA3AF);margin:8px 0 0;line-height:1.5;" data-i18n="footer_legal_entity">Hannibal General Trading L.L.C - S.P.C · Abu Dhabi, UAE · TDRA e-activity licence NOL-26-100000206</p>
           <div class="footer-social">
             <a href="https://instagram.com/swappoae" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
@@ -1101,14 +1081,17 @@
             const giveawayContent = document.getElementById('giveaway-content');
             const itemsArea = document.getElementById('items-area');
 
-            // ── Not logged in: show blurred overlay ──────────────────────────
+            // ── Not logged in: gifts stay visible ──────────────────────────
             if (!user) {
                 giveawayContent.style.display = 'block';
                 // Hide claims counter for guests
                 var counter = document.querySelector('.claims-counter');
                 if (counter) counter.style.display = 'none';
+                var karma = document.getElementById('karma-bar');
+                if (karma) karma.style.display = 'none';
                 await renderGiveawayItems();
-                showGuestOverlay(itemsArea);
+                setupFilters();
+                showGuestStrip(itemsArea);
                 return;
             }
 
@@ -1117,9 +1100,8 @@
             const userItems = await _getUserItems(user.id);
             const hasAnyItem = (userItems || []).length >= 1;
             if (!hasAnyItem) {
+                // The gifts stay visible below; handleClaim() applies the rule.
                 badgeRequired.style.display = 'block';
-                giveawayContent.style.display = 'none';
-                return;
             }
 
             // ── Has access ──────────────────────────────────────────────────
@@ -1161,6 +1143,13 @@
                 });
             }
 
+            // Newest first comes from the query; "nearest" needs the visitor's position
+            var sortEl = document.getElementById('sort-select');
+            if (sortEl && sortEl.value === 'nearest' && window.Swappo && Swappo.distanceTo) {
+                var km = function (it) { var d = Swappo.distanceTo(it.lat, it.lng); return d == null || isNaN(d) ? Infinity : d; };
+                items = items.slice().sort(function (a, b) { var x = km(a), y = km(b); return x === y ? 0 : x - y; });
+            }
+
             if (items.length === 0) {
                 grid.innerHTML =
                   '<div style="grid-column:1/-1;text-align:center;padding:64px 24px;color:#6B7280;background:#F9FAFB;border:1px dashed #E5E7EB;border-radius:16px;">' +
@@ -1176,6 +1165,7 @@
             grid.innerHTML = items.map(function(item) {
                 return buildGiveawayCard(item);
             }).join('');
+            if (typeof filterProductsByDistance === 'function' && window.Swappo && Swappo.currentRadius() > 0) filterProductsByDistance(Swappo.currentRadius());
         }
 
         /** Build a single giveaway card HTML */
@@ -1201,13 +1191,13 @@
             var claimBtnClass = isClaimed ? 'giveaway-card-button claimed' : 'giveaway-card-button';
             var claimBtnText = isClaimed
                 ? '<i class="fas fa-check"></i> Claimed'
-                : '<i class="fas fa-gift"></i> Claim Item';
+                : '<i class="fas fa-gift"></i> <span data-i18n="claim_item">' + ((typeof t === 'function') ? t('claim_item') : 'Claim Item') + '</span>';
 
-            return '<div class="giveaway-card" data-category="' + (item.category || '') + '" data-id="' + item.id + '">' +
+            return '<div class="giveaway-card" data-category="' + (item.category || '') + '" data-id="' + item.id + '" data-lat="' + (item.lat || '') + '" data-lng="' + (item.lng || '') + '">' +
                 '<div class="giveaway-card-image" onclick="window.location.href=\'product.html?id=' + item.id + '\'">' +
                     '<img src="' + photo + '" alt="' + title + '" loading="lazy">' +
-                    '<div class="giveaway-free-badge"><i class="fas fa-gift"></i> FREE</div>' +
-                    '<button class="giveaway-favorite' + (fav ? ' liked' : '') + '" type="button" onclick="event.stopPropagation(); toggleFav(this, \'' + item.id + '\')">' +
+                    '<div class="giveaway-free-badge"><i class="fas fa-gift"></i> ' + ((typeof t === 'function') ? t('gift_card_free') : 'Free') + '</div>' +
+                    '<button class="giveaway-favorite' + (fav ? ' liked' : '') + '" type="button" aria-label="' + ((typeof t === 'function') ? t('save_item') : 'Save') + '" onclick="event.stopPropagation(); toggleFav(this, \'' + item.id + '\')">' +
                         '<i class="' + (fav ? 'fas fa-heart' : 'far fa-heart') + '"></i>' +
                     '</button>' +
                     '<button class="giveaway-favorite giveaway-share" type="button" style="right:52px;" aria-label="' + ((typeof t === 'function') ? t('share') : 'Share') + '" onclick="event.stopPropagation(); if(window.SwappoItems){SwappoItems._byId[\'' + item.id + '\']=SwappoItems._byId[\'' + item.id + '\']||_giftItemById(\'' + item.id + '\');SwappoItems.share(\'' + item.id + '\')}">' +
@@ -1222,7 +1212,7 @@
                         '<span class="donor-badge">\u2B50</span> Donated by Swapper' +
                     '</div>' +
                     '<div class="giveaway-card-location">' +
-                        '<i class="fas fa-map-marker-alt"></i> ' + (item.distance || '?') + ' km \u2014 ' + (item.city || 'UAE') +
+                        '<i class="fas fa-map-marker-alt"></i> ' + (item.distance ? item.distance + ' km \u2014 ' : '') + (item.city || 'UAE') +
                     '</div>' +
                     '<button class="' + claimBtnClass + '" type="button" onclick="handleClaim(\'' + item.id + '\', this)">' +
                         claimBtnText +
@@ -1250,7 +1240,7 @@
             if (window.__swpBanned) { Toast.show((typeof t === 'function') ? t('banned_banner') : 'This account has been closed.', 'error'); return; }
             // STEP 1 — Must be signed in (use the Supabase session, not Demo*auth)
             var user = await _getUser();
-            if (!user) { window.location.href = 'login.html'; return; }
+            if (!user) { window.location.href = 'login.html?redirect=' + encodeURIComponent('/pages/product.html?id=' + itemId); return; }
 
             try {
                 // 2) Check the user has published at least one item
@@ -1474,7 +1464,9 @@
             var nowFav = false;
             try {
                 if (window.SwappoItems && window.SwappoItems.toggleFavorite) {
-                    nowFav = await window.SwappoItems.toggleFavorite(itemId);
+                    var favRes = await window.SwappoItems.toggleFavorite(itemId);
+                    nowFav = !!(favRes && favRes.favorited);
+                    if (favRes && favRes.error) Toast.show(favRes.error, 'warning');
                 }
             } catch (e) {
                 Toast.show('Could not update favorite — please sign in.', 'error');
@@ -1500,22 +1492,23 @@
                     renderGiveawayItems(cat);
                 });
             });
+            var sortEl = document.getElementById('sort-select');
+            if (sortEl) sortEl.addEventListener('change', function () {
+                var active = document.querySelector('.chip.active');
+                renderGiveawayItems(active ? active.getAttribute('data-category') : 'all');
+            });
         }
 
-        /** Show blurred overlay with sign-up prompt for guests */
-        function showGuestOverlay(container) {
+        /** Visitors can look at every gift; this strip says what an account is for. */
+        function showGuestStrip(container) {
             if (!container) return;
-            container.classList.add('guest-overlay');
-
-            var overlay = document.createElement('div');
-            overlay.className = 'guest-overlay-message';
-            overlay.innerHTML =
-                '<h2>\uD83D\uDD12 ' + _giftT('gift_signin_title', 'Sign up to access Gift Corner') + '</h2>' +
-                '<p>' + _giftT('gift_signin_p', 'Create a free account to browse and claim giveaway items.') + '</p>' +
-                '<a href="login.html" class="btn-primary-coral">' + _giftT('join_swap', 'Join the Swap') + '</a>';
-
-            container.style.position = 'relative';
-            container.appendChild(overlay);
+            var strip = document.createElement('div');
+            strip.className = 'guest-strip';
+            strip.innerHTML =
+                '<div><strong data-i18n="gift_signin_title">' + _giftT('gift_signin_title', 'Sign in to claim gifts') + '</strong>' +
+                '<span data-i18n="gift_signin_p">' + _giftT('gift_signin_p', 'Look around freely. Create a free account when you want to claim a gift.') + '</span></div>' +
+                '<a href="login.html?redirect=/pages/giveaway.html" class="btn-primary-coral" data-i18n="join_swap">' + _giftT('join_swap', 'Join the Swap') + '</a>';
+            container.insertBefore(strip, container.firstChild);
         }
     // ── Karma Bar (Supabase) ──
     async function updateKarmaBar(user) {
@@ -1559,7 +1552,7 @@
     (function() {
       var btn = document.createElement('button');
       btn.className = 'surprise-me-btn gift-variant';
-      btn.innerHTML = '<i class="fas fa-gift"></i> ' + _giftT('gift_surprise_btn', 'Surprise Gift!');
+      btn.innerHTML = '<i class="fas fa-gift"></i> <span data-i18n="gift_surprise_btn">' + _giftT('gift_surprise_btn', 'Surprise Gift!') + '</span>';
       btn.onclick = async function() {
         var items = [];
         try {
