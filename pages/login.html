@@ -439,10 +439,6 @@
             <label class="form-label" for="su-password" data-i18n="auth_password">Password</label>
             <input class="form-input" type="password" id="su-password" placeholder="At least 8 characters" data-i18n-placeholder="auth_password_placeholder" minlength="8" required autocomplete="new-password">
           </div>
-          <div class="form-group">
-            <label class="form-label" for="su-password-confirm" data-i18n="auth_password_confirm">Confirm password</label>
-            <input class="form-input" type="password" id="su-password-confirm" placeholder="Repeat password" data-i18n-placeholder="auth_password_confirm_placeholder" minlength="8" required autocomplete="new-password">
-          </div>
           <div class="auth-checkbox" style="margin-top:10px;">
             <input type="checkbox" id="su-terms" required>
             <label for="su-terms" data-i18n-html="auth_terms_agree">I agree to <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></label>
@@ -506,7 +502,6 @@
           <ul>
             <li><a href="catalogue.html" data-i18n="footer_browse_items">Browse items</a></li>
             <li><a href="giveaway.html" data-i18n="footer_free_giveaways">Free giveaways</a></li>
-            
             <li><a href="transport.html" data-i18n="truck_footer_link">Find a Truck</a></li>
             <li><a href="pricing.html" data-i18n="footer_pricing">Pricing</a></li>
           </ul>
@@ -517,8 +512,6 @@
             <li><a href="impact.html" data-i18n="footer_about">About</a></li>
             <li><a href="impact.html" data-i18n="impact_nav">Our Impact</a></li>
             <li><a href="support.html" data-i18n="footer_support">Help &amp; Support</a></li>
-            <li><a href="#" data-i18n="footer_blog" onclick="event.preventDefault();Toast.show('Blog coming soon! 📝','info')">Blog</a></li>
-            <li><a href="#" data-i18n="footer_careers" onclick="event.preventDefault();Toast.show('Careers page coming soon! 💼','info')">Careers</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -531,7 +524,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 Swappo. All rights reserved. UAE</span><p class="footer-legal-line" style="font-size:11px;color:var(--text-muted,#9CA3AF);margin:8px 0 0;line-height:1.5;" data-i18n="footer_legal_entity">Hannibal General Trading L.L.C - S.P.C · Abu Dhabi, UAE · TDRA e-activity licence NOL-26-100000206</p>
+        <span>&copy; 2027 Swappo. All rights reserved. UAE</span><p class="footer-legal-line" style="font-size:11px;color:var(--text-muted,#9CA3AF);margin:8px 0 0;line-height:1.5;" data-i18n="footer_legal_entity">Hannibal General Trading L.L.C - S.P.C · Abu Dhabi, UAE · TDRA e-activity licence NOL-26-100000206</p>
         <div class="footer-social">
           <a href="https://instagram.com/swappoae" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
           <a href="https://x.com/swappo_ae" target="_blank" rel="noopener" aria-label="X/Twitter"><i class="fab fa-twitter"></i></a>
@@ -651,7 +644,7 @@
     function setLoading(btn, loading) {
       if (loading) {
         btn.dataset.originalText = btn.textContent;
-        btn.textContent = 'Loading...';
+        btn.textContent = _authT('loading', 'Loading...');
         btn.disabled = true;
         btn.style.opacity = '0.7';
       } else {
@@ -690,13 +683,11 @@
       var name        = document.getElementById('su-name').value.trim();
       var email       = document.getElementById('su-email').value.trim();
       var pwd         = document.getElementById('su-password').value;
-      var pwdConfirm  = document.getElementById('su-password-confirm').value;
       var terms       = document.getElementById('su-terms').checked;
 
       if (name.length < 2)                            { showToast(_authT('auth_err_name','Please enter your full name.'), 'error'); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast(_authT('auth_err_email','Please enter a valid email.'), 'error'); return; }
       if (pwd.length < 8)                             { showToast(_authT('auth_err_password_short','Password must be at least 8 characters.'), 'error'); return; }
-      if (pwd !== pwdConfirm)                         { showToast(_authT('auth_err_password_match','Passwords do not match.'), 'error'); return; }
       if (!terms)                                     { showToast(_authT('auth_err_terms','Please agree to Terms + Privacy.'), 'error'); return; }
 
       setLoading(btn, true);
@@ -890,26 +881,6 @@
     window.freshDemoFree = _demoShortcutRemoved;
     window.quickDemoLogin = _demoShortcutRemoved;
     window.quickDemoFree = _demoShortcutRemoved;
-
-    /* ========================
-       Forgot password (email flow)
-       ======================== */
-    document.querySelectorAll('.auth-forgot a').forEach(function(a) {
-      a.addEventListener('click', async function(e) {
-        e.preventDefault();
-        var email = (document.getElementById('login-email').value || '').trim();
-        if (!email) { showToast('Enter your email above first, then tap Forgot password.', 'info'); return; }
-        if (!(window.SwappoAuth && window.SwappoAuth.isReady && window.SwappoAuth.isReady())) {
-          showToast('Auth service unavailable. Please refresh.', 'error'); return;
-        }
-        try {
-          var redirect = window.location.origin + '/pages/login.html?reset=true';
-          var res = await window.SwappoAuth.resetPassword(email, redirect);
-          if (res && res.success === false) showToast(res.error || 'Could not send reset email.', 'error');
-          else showToast('Reset link sent to ' + email + '. Check your inbox.', 'success');
-        } catch (err) { showToast(err.message || 'Reset failed.', 'error'); }
-      });
-    });
 
     /* ========================
        Redirect if already logged in

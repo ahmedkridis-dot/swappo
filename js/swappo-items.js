@@ -504,7 +504,7 @@
       '<div class="product-img" style="position:relative;">' +
         distBadge + boostBadge + (boostBadge && item.box_id ? boxBadge.replace('top:8px;left:8px;', 'top:36px;left:8px;') : boxBadge) +
         (photo ? '<img src="' + photo + '" alt="' + title + '" loading="lazy">' : '<div style="width:100%;height:100%;background:#F3F4F6;display:flex;align-items:center;justify-content:center;font-size:28px;">\u{1F4E6}</div>') +
-        '<button class="product-fav' + (fav ? ' is-liked' : '') + '" type="button" style="top:8px; bottom:auto;" data-fav-id="' + itemIdAttr + '" aria-pressed="' + (fav ? 'true' : 'false') + '" onclick="event.stopPropagation(); SwappoItems.onFavClick(this)">' +
+        '<button class="product-fav' + (fav ? ' is-liked' : '') + '" type="button" style="top:8px; bottom:auto;" data-fav-id="' + itemIdAttr + '" aria-label="' + _esc((typeof t === 'function') ? t('save_item') : 'Save') + '" aria-pressed="' + (fav ? 'true' : 'false') + '" onclick="event.stopPropagation(); SwappoItems.onFavClick(this)">' +
           '<i class="' + (fav ? 'fas fa-heart' : 'far fa-heart') + '"></i>' +
         '</button>' +
         // Share — same look as the heart, right next to it (ignored by the card click like .product-fav).

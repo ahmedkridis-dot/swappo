@@ -102,17 +102,18 @@ function initGeolocation() {
     },
     // Error — GPS denied or failed
     (error) => {
+      // No position: "5 km" would filter nothing, so show what is really on screen
+      if (!userLat && radiusIsDefault) {
+        currentRadius = 0;
+        hydrateRadiusButtons();
+        filterProductsByDistance(0);
+      }
       if (!locationEl) return;
       // If we have a cached area, keep it visible — don't replace with an error message
       if (userArea) return;
-      let msg = '';
-      switch(error.code) {
-        case error.PERMISSION_DENIED: msg = 'Location access denied'; break;
-        case error.POSITION_UNAVAILABLE: msg = 'Location unavailable'; break;
-        case error.TIMEOUT: msg = 'Location timeout'; break;
-        default: msg = 'Location error';
-      }
-      locationEl.innerHTML = `<i class="fas fa-map-marker-alt" style="color:var(--text-muted);"></i> ${msg} · <span class="location-change" onclick="retryLocation()">Try again</span>`;
+      const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback);
+      const retry = `<span class="location-change" onclick="retryLocation()" data-i18n="geo_retry">${tr('geo_retry', 'Try again')}</span>`;
+      locationEl.innerHTML = `<span data-i18n="geo_off_all">${tr('geo_off_all', 'Location is off')}</span> · ${retry}`;
     },
     {
       enableHighAccuracy: true,
@@ -146,7 +147,7 @@ function setRadius(km, btn) {
 }
 
 function filterProductsByDistance(maxKm) {
-  document.querySelectorAll('.product-card').forEach(card => {
+  document.querySelectorAll('.product-card, .giveaway-card[data-lat]').forEach(card => {
     if (maxKm === 0) { card.style.display = ''; return; }
 
     const lat = parseFloat(card.getAttribute('data-lat'));
@@ -170,7 +171,7 @@ function filterProductsByDistance(maxKm) {
 
   // Nothing within our starting radius: show all of the UAE rather than an empty page
   if (radiusIsDefault && maxKm > 0) {
-    const cards = Array.from(document.querySelectorAll('.product-card'));
+    const cards = Array.from(document.querySelectorAll('.product-card, .giveaway-card[data-lat]'));
     if (cards.length && cards.every(card => card.style.display === 'none')) {
       currentRadius = 0;
       hydrateRadiusButtons();
