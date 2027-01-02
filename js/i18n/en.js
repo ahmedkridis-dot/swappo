@@ -780,6 +780,8 @@
     studio_films_sub: "Pick the story. Your child takes the leading role.",
     studio_films_note: "The children in these pictures are imaginary, created with AI. The films are in preparation.",
     studio_in_prep: "In preparation",
+    studio_soon: "Not on sale yet",
+    studio_x_ready: "This film is not on sale yet. Choose another one.",
     studio_film_lanterns: "{name} and the Night of Lanterns",
     studio_film_lanterns_d: "The lights of the neighbourhood go out. They must shine again before the feast.",
     studio_film_moon: "{name}: Moon Mission",

@@ -108,6 +108,8 @@ async function checkout(b: any) {
   const order = { films: b.films, length: b.length, uhd: b.uhd === true, frame: b.frame === true };
   const total = CATALOG.total(order);
   if (total === null) throw new Refused('bad_order');
+  // Only finished films are sold (js/studio-catalog.js, ready: true).
+  if (!order.films.every((id: string) => CATALOG.orderable(id, !LIVE))) throw new Refused('not_ready', 409);
   if (!kid || [...kid].length > 14 || !Number.isInteger(age) || age < 3 || age > 12 || !/^\d{9,15}$/.test(tel)) throw new Refused('bad_child');
   if (total !== b.total) throw new Refused('price_changed', 409);
   const lang = LANGS.includes(b.lang) ? b.lang : 'en';

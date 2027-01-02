@@ -790,6 +790,8 @@
     studio_films_sub: "Choisissez l'histoire. Votre enfant prend le premier rôle.",
     studio_films_note: "Les enfants de ces images sont imaginaires, créés avec l'IA. Les films sont en préparation.",
     studio_in_prep: "En préparation",
+    studio_soon: "Pas encore en vente",
+    studio_x_ready: "Ce film n'est pas encore en vente. Choisissez-en un autre.",
     studio_film_lanterns: "{name} et la nuit des lanternes",
     studio_film_lanterns_d: "Les lumières du quartier s'éteignent. Il faut les rallumer avant la fête.",
     studio_film_moon: "{name} : mission Lune",

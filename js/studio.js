@@ -8,6 +8,7 @@
 
   var C = window.STUDIO_CATALOG, API = window.StudioAPI;
 
+  function sold(id) { return C.orderable(id, API.demo || API.test); }   // only finished films can be ordered
   function img(src) { return src ? '<img src="' + src + '" alt="" loading="lazy">' : ''; }
   var FILMS = C.films.map(function (f) {
     return { id: f.id, season: f.season, art: img(f.poster), print: img(f.print || f.poster) };
@@ -55,15 +56,19 @@
     return '<span class="st-room st-room--' + view + '"><span><img src="/assets/studio/room-' + view + '.webp" alt="" loading="lazy"><span class="st-hung">' + poster(f, kid) + '</span></span></span>';
   }
   function cardInner(f, kid) {
-    return '<span class="product-img">' + f.art + '<span class="st-tag' + (f.season ? ' st-tag--season' : '') + '">' + esc(tr(f.season ? 'studio_season_' + f.season : 'studio_in_prep')) + '</span></span>' +
-      '<span class="st-film-body"><h3>' + title(f, kid) + '</h3><p>' + esc(tr('studio_film_' + f.id + '_d')) + '</p></span>';
+    return '<span class="product-img">' + f.art + (!sold(f.id) || f.season ? '<span class="st-tag' + (sold(f.id) ? ' st-tag--season' : '') + '">' + esc(tr(!sold(f.id) ? 'studio_in_prep' : 'studio_season_' + f.season)) + '</span>' : '') + '</span>' +
+      '<span class="st-film-body"><h3>' + title(f, kid) + '</h3><p>' + esc(tr('studio_film_' + f.id + '_d')) + '</p>' + (sold(f.id) ? '' : '<p class="st-soon-note">' + esc(tr('studio_soon')) + '</p>') + '</span>';
   }
+
+  // A film still in preparation: shown, but neither a link nor a button.
+  function soon(f, kid) { return '<div class="product-card st-soon">' + cardInner(f, kid) + '</div>'; }
+  function soldFirst(list) { return list.filter(function (f) { return sold(f.id); }).concat(list.filter(function (f) { return !sold(f.id); })); }
 
   // ── Landing + film page ──
   function renderStatic() {
     var list = $('st-films');
-    if (list) list.innerHTML = FILMS.filter(function (f) { return !list.hasAttribute('data-others') || f !== EXCERPT; }).map(function (f) {
-      return '<a class="product-card" href="/pages/studio-order.html?film=' + f.id + '">' + cardInner(f, demoKid(f)) + '</a>';
+    if (list) list.innerHTML = soldFirst(FILMS.filter(function (f) { return !list.hasAttribute('data-others') || f !== EXCERPT; })).map(function (f) {
+      return !sold(f.id) ? soon(f, demoKid(f)) : '<a class="product-card" href="/pages/studio-order.html?film=' + f.id + '">' + cardInner(f, demoKid(f)) + '</a>';
     }).join('');
     var p = $('st-poster');
     if (p) p.innerHTML = room('wall', EXCERPT, demoKid());
@@ -109,8 +114,8 @@
     $('st-stepn').textContent = fill('studio_step', { n: n + 1 });
     renderChosen();
 
-    $('st-pick').innerHTML = FILMS.map(function (f) {
-      return '<button type="button" class="product-card" data-film="' + f.id + '" aria-pressed="' + (order.films.indexOf(f.id) !== -1) + '">' + cardInner(f, order.kid || demoKid(f)) + '</button>';
+    $('st-pick').innerHTML = soldFirst(FILMS).map(function (f) {
+      return !sold(f.id) ? soon(f, order.kid || demoKid(f)) : '<button type="button" class="product-card" data-film="' + f.id + '" aria-pressed="' + (order.films.indexOf(f.id) !== -1) + '">' + cardInner(f, order.kid || demoKid(f)) + '</button>';
     }).join('');
     var len = LENGTHS.filter(function (l) { return l.id === order.length; })[0];
     $('st-length-box').hidden = LENGTHS.length < 2;
@@ -121,7 +126,7 @@
 
     var total = C.total(order), go = $('st-go');
     go.disabled = busy || (step === 'film' && !count);
-    go.textContent = busy ? tr('studio_pay_wait') : step === 'film' && !count ? tr('studio_pick_one') : step !== 'receive' ? tr('studio_continue') + ' · ' + total + ' AED'
+    go.textContent = busy ? tr('studio_pay_wait') : step === 'film' && !count ? tr(FILMS.some(function (f) { return sold(f.id); }) ? 'studio_pick_one' : 'studio_in_prep') : step !== 'receive' ? tr('studio_continue') + ' · ' + total + ' AED'
       : fill(API.demo ? 'studio_pay_test' : 'studio_pay', { n: total });
 
     if (step === 'receive') {
@@ -157,7 +162,7 @@
   function restore() {
     var k; try { k = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
     if (!k || !Array.isArray(k.films)) return '';
-    order.films = k.films.filter(film); chooseLength(k.length);
+    order.films = k.films.filter(sold); chooseLength(k.length);
     order.uhd = k.uhd === true; order.frame = k.frame === true;
     order.kid = String(k.kid || '').trim().slice(0, 14); order.age = String(k.age || ''); order.tel = phone(String(k.tel || ''));
     return String(k.tel || '');
@@ -181,7 +186,7 @@
       return '<button type="button" data-onwall="' + id + '" aria-pressed="' + (id === onWall) + '">' + title(film(id), order.kid) + '</button>';
     }).join('');
   }
-  var REASONS = { closed: 'studio_x_closed', not_configured: 'studio_x_closed', price_changed: 'studio_x_price', too_many: 'studio_x_many' };
+  var REASONS = { closed: 'studio_x_closed', not_configured: 'studio_x_closed', price_changed: 'studio_x_price', too_many: 'studio_x_many', not_ready: 'studio_x_ready' };
   function pay() {
     if (busy) return;
     busy = true; err('st-e-pay', ''); renderOrder();
@@ -215,7 +220,7 @@
     if (!$('st-order')) return;
     var q = new URLSearchParams(location.search);
     var tel = restore();
-    var picked = film(q.get('film'));
+    var picked = sold(q.get('film')) && film(q.get('film'));
     if (picked) order.films = [picked.id];
     chooseLength(q.get('length'));
     if (q.get('format') === 'qr') order.frame = false;
@@ -227,7 +232,7 @@
     // Back from a payment that was not finished: everything is still there.
     if (q.get('resume')) API.call('order', { token: q.get('resume') }).then(function (o) {
       if (o.status !== 'pending') { location.replace('/pages/studio-track.html?o=' + encodeURIComponent(q.get('resume'))); return; }
-      order.films = o.films.map(function (f) { return f.film; }); order.kid = o.kid; order.age = String(o.age); order.tel = o.tel;
+      order.films = o.films.map(function (f) { return f.film; }).filter(sold); order.kid = o.kid; order.age = String(o.age); order.tel = o.tel;
       chooseLength(o.length); order.uhd = !!o.uhd; order.frame = !!o.frame;
       fillForm();
       history.replaceState(null, '', location.pathname + '#receive');

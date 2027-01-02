@@ -144,6 +144,10 @@ html.studio .section-title { margin: 0 0 10px; color: #171717; text-align: start
   content: "\f00c"; font: 900 14px/32px "Font Awesome 6 Free"; text-align: center; color: #fff; background: var(--primary);
   position: absolute; z-index: 3; top: 8px; inset-inline-end: 8px; width: 32px; height: 32px; border-radius: 50%;
 }
+.st-films .st-soon { cursor: default; }
+.st-films .st-soon:hover { transform: none; box-shadow: none; }
+.st-films .st-soon .product-img img { opacity: .6; transform: none; }
+.st-films .st-soon-note { margin-top: 8px; font-weight: 600; color: var(--text); }
 @media (max-width: 900px) { .st-films { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 @media (max-width: 560px) {
   .st-film-body { padding: 12px 12px 16px; }
