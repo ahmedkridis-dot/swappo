@@ -30,7 +30,10 @@
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.assign({}, body, { action: action }))
     }).then(function (r) {
-      return r.json().then(function (j) { if (!r.ok) throw refused(j.error || 'server'); return j; });
+      return r.json().then(function (j) { if (!r.ok) throw refused(j.error || 'server');
+        if (TEST && !j.character && ['character', 'production', 'ready'].indexOf(j.status) !== -1) j.character = '/assets/studio/faces.webp';   // sample picture
+        return j;
+      });
     });
   }
 
