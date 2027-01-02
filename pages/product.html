@@ -482,6 +482,19 @@
     .fchat-btn.outline { background: #fff; color: var(--primary); border-color: var(--primary); }
     .fchat-btn.outline:hover { background: var(--primary-light); }
 
+    /* ── Phone action bar: the real actions, one tap away ── */
+    .buybar {
+      display: none; position: fixed; inset-inline: 0; bottom: 0; z-index: 800; gap: 8px;
+      padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+      background: rgba(255,255,255,0.97); border-top: 1px solid var(--border);
+      transition: transform 0.2s ease, visibility 0.2s;
+    }
+    .buybar button {
+      flex: 1 1 0; min-width: 0; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 14px;
+      background: var(--primary-dark, #078A91); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer;
+    }
+    .buybar button.alt { background: #fff; color: var(--text, #171717); border: 1.5px solid var(--border); }
+
     /* ── Responsive ────────────────────────── */
     @media (max-width: 1023px) {
       .product-grid {
@@ -540,6 +553,9 @@
       /* Add bottom spacing on the container so the sticky widget doesn't
          cover content when the user scrolls to the bottom. */
       .product-container { padding-bottom: 120px; }
+      .fchat { display: none; }
+      .buybar.ready { display: flex; }
+      .buybar.away { transform: translateY(110%); visibility: hidden; }
     }
     @media (max-width: 480px) {
       .thumbnail { flex: 0 0 72px; }
@@ -816,9 +832,10 @@
      expands upward into a bottom sheet. The content respects the
      Swappo anonymity rule — no free-text input, only quick-action
      shortcuts to the same modals the main action-buttons already use. -->
+<div class="buybar" id="buybar"></div>
 <aside class="fchat" id="fchat" role="complementary" aria-label="Quick actions">
   <button class="fchat-toggle" type="button" onclick="toggleFchat()">
-    <i class="fas fa-comments"></i><span data-i18n="product_make_offer">Make an offer</span>
+    <i class="fas fa-exchange-alt"></i><span id="fchat-label" data-i18n="propose_swap">Propose a Swap</span>
   </button>
   <div class="fchat-panel" role="dialog" aria-label="Quick actions panel">
     <div class="fchat-header">
@@ -955,7 +972,6 @@
         <ul>
           <li><a href="catalogue.html" data-i18n="footer_browse_items">Browse items</a></li>
           <li><a href="giveaway.html" data-i18n="footer_free_giveaways">Free giveaways</a></li>
-          
             <li><a href="transport.html" data-i18n="truck_footer_link">Find a Truck</a></li>
           <li><a href="pricing.html" data-i18n="footer_pricing">Pricing</a></li>
         </ul>
@@ -966,8 +982,6 @@
           <li><a href="impact.html" data-i18n="footer_about">About</a></li>
           <li><a href="impact.html" data-i18n="impact_nav">Our Impact</a></li>
           <li><a href="support.html" data-i18n="footer_support">Help &amp; Support</a></li>
-            <li><a href="#" data-i18n="footer_blog" onclick="event.preventDefault();Toast.show('Blog coming soon! 📝','info')">Blog</a></li>
-          <li><a href="#" data-i18n="footer_careers" onclick="event.preventDefault();Toast.show('Careers page coming soon! 💼','info')">Careers</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -980,7 +994,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>&copy; 2026 Swappo. All rights reserved. UAE</span><p class="footer-legal-line" style="font-size:11px;color:var(--text-muted,#9CA3AF);margin:8px 0 0;line-height:1.5;" data-i18n="footer_legal_entity">Hannibal General Trading L.L.C - S.P.C · Abu Dhabi, UAE · TDRA e-activity licence NOL-26-100000206</p>
+      <span>&copy; 2027 Swappo. All rights reserved. UAE</span><p class="footer-legal-line" style="font-size:11px;color:var(--text-muted,#9CA3AF);margin:8px 0 0;line-height:1.5;" data-i18n="footer_legal_entity">Hannibal General Trading L.L.C - S.P.C · Abu Dhabi, UAE · TDRA e-activity licence NOL-26-100000206</p>
       <div class="footer-social">
         <a href="https://instagram.com/swappoae" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
         <a href="https://x.com/swappo_ae" target="_blank" rel="noopener" aria-label="X/Twitter"><i class="fab fa-twitter"></i></a>
@@ -1373,7 +1387,7 @@
     } else if (item.is_giveaway) {
       // Giveaway: Claim button
       if (isGuest) {
-        actionsHTML += '<button class="btn-primary" onclick="window.location.href=\'login.html?redirect=\' + encodeURIComponent(window.location.href)">' +
+        actionsHTML += '<button class="btn-primary" onclick="window.location.href=\'login.html?redirect=\' + encodeURIComponent(window.location.pathname + window.location.search)">' +
           '<i class="fas fa-gift"></i> ' + t('join_to_claim') + '</button>';
       } else {
         actionsHTML += '<button class="btn-primary" id="claim-btn" onclick="claimGiveaway()" style="background:var(--secondary);">' +
@@ -1385,25 +1399,25 @@
       // price" button makes no sense — hide it and only keep Swap + Offer.
       var itemPrice = (currentItem && currentItem.price) || 0;
       var hasListedPrice = itemPrice > 0;
-      var loginHref = "window.location.href='login.html?redirect=' + encodeURIComponent(window.location.href)";
+      var loginHref = "window.location.href='login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)";
       if (isGuest) {
         actionsHTML += '<button class="btn-primary" style="font-size:16px;" onclick="' + loginHref + '">' +
-          '<i class="fas fa-exchange-alt"></i> Propose a Swap</button>';
+          '<i class="fas fa-exchange-alt"></i> <span data-i18n="propose_swap">' + t('propose_swap') + '</span></button>';
         if (hasListedPrice) {
           actionsHTML += '<button class="btn-primary" style="background:#D97706;" onclick="' + loginHref + '">' +
-            '<i class="fas fa-shopping-cart"></i> Buy for ' + itemPrice.toLocaleString() + ' AED</button>';
+            '<i class="fas fa-shopping-cart"></i> <span data-i18n="product_buy">' + t('product_buy') + '</span> · ' + itemPrice.toLocaleString() + ' AED</button>';
         }
         actionsHTML += '<button class="btn-primary" style="background:var(--navy,#1A1A2E);" onclick="' + loginHref + '">' +
-          '<i class="fas fa-hand-holding-usd"></i> Make an Offer</button>';
+          '<i class="fas fa-hand-holding-usd"></i> <span data-i18n="product_make_offer">' + t('product_make_offer') + '</span></button>';
       } else {
         actionsHTML += '<button class="btn-primary" style="font-size:16px;" onclick="openSwapModal()">' +
-          '<i class="fas fa-exchange-alt"></i> Propose a Swap</button>';
+          '<i class="fas fa-exchange-alt"></i> <span data-i18n="propose_swap">' + t('propose_swap') + '</span></button>';
         if (hasListedPrice) {
           actionsHTML += '<button class="btn-primary" style="background:#D97706;" onclick="startBuy()">' +
-            '<i class="fas fa-shopping-cart"></i> Buy for ' + itemPrice.toLocaleString() + ' AED</button>';
+            '<i class="fas fa-shopping-cart"></i> <span data-i18n="product_buy">' + t('product_buy') + '</span> · ' + itemPrice.toLocaleString() + ' AED</button>';
         }
         actionsHTML += '<button class="btn-primary" style="background:var(--navy,#1A1A2E);" onclick="openOfferModal()">' +
-          '<i class="fas fa-hand-holding-usd"></i> Make an Offer</button>';
+          '<i class="fas fa-hand-holding-usd"></i> <span data-i18n="product_make_offer">' + t('product_make_offer') + '</span></button>';
       }
     }
 
@@ -1540,7 +1554,7 @@
 
   function handleLockedPhoto(event) {
     event.preventDefault();
-    window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+    window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
   }
 
   // ============ FULL-SCREEN PHOTO VIEWER ============
@@ -1619,7 +1633,7 @@
   async function toggleFavorite() {
     if (!currentItem) return;
     if (!currentUser) {
-      window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+      window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
       return;
     }
     var nowFav;
@@ -1870,7 +1884,7 @@
     }
     if (!currentUser) {
       Toast.show('Please sign in to buy.', 'info');
-      setTimeout(function() { window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href); }, 700);
+      setTimeout(function() { window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); }, 700);
       return;
     }
     if (currentItem.user_id === currentUser.id) {
@@ -1907,7 +1921,7 @@
     }
     if (!currentUser) {
       Toast.show('Please sign in to make an offer.', 'info');
-      setTimeout(function() { window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href); }, 700);
+      setTimeout(function() { window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); }, 700);
       return;
     }
     if (currentItem.user_id === currentUser.id) {
@@ -1985,7 +1999,7 @@
     if (!currentUser) {
       Toast.show('Please sign in to propose a swap.', 'info');
       setTimeout(function() {
-        window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+        window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
       }, 700);
       return;
     }
@@ -2400,22 +2414,50 @@
       }
     }
 
+    // ── Phone action bar ── same handlers as the main buttons
+    var fLabel = document.getElementById('fchat-label');
+    if (fLabel && item.is_giveaway) { fLabel.setAttribute('data-i18n', 'claim_item'); fLabel.textContent = t('claim_item'); }
+    var fBox = document.getElementById('fchat');
+    if (fBox && isOwner) fBox.style.display = 'none';
+    var bar = document.getElementById('buybar');
+    if (bar && !isOwner) {
+      var toLogin = "window.location.href='login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)";
+      var barBtn = function (cls, key, action, extra) {
+        return '<button type="button" class="' + cls + '" onclick="' + (isGuest ? toLogin : action) + '">' +
+          '<span data-i18n="' + key + '">' + t(key) + '</span>' + (extra || '') + '</button>';
+      };
+      if (item.is_giveaway) {
+        bar.innerHTML = barBtn('', isGuest ? 'join_to_claim' : 'claim_item', 'claimGiveaway()');
+      } else {
+        bar.innerHTML = barBtn('', 'propose_swap', 'openSwapModal()') +
+          (priceVal > 0
+            ? barBtn('alt', 'product_buy', 'startBuy()', ' · ' + priceVal.toLocaleString() + ' AED')
+            : barBtn('alt', 'product_make_offer', 'openOfferModal()'));
+      }
+      bar.classList.add('ready');
+      // Out of the way while the main buttons are on screen
+      var mainBtns = document.getElementById('action-buttons');
+      if (mainBtns && window.IntersectionObserver) {
+        new IntersectionObserver(function (en) { bar.classList.toggle('away', en[0].isIntersecting); }).observe(mainBtns);
+      }
+    }
+
     // Build the quick-action buttons — mirrors the ones in action-buttons
     // but condensed, and wires to the same handlers so modals still open.
     if (fActs) {
       var htmlA = '';
       if (isGuest) {
-        htmlA += '<a class="fchat-btn primary" href="login.html?redirect=' + encodeURIComponent(window.location.href) + '"><i class="fas fa-sign-in-alt"></i> Sign in to offer</a>';
+        htmlA += '<a class="fchat-btn primary" href="login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search) + '"><i class="fas fa-sign-in-alt"></i> Sign in to offer</a>';
       } else if (isOwner) {
         htmlA += '<a class="fchat-btn outline" href="profile.html#my-items"><i class="fas fa-cog"></i> Manage in My Swaps</a>';
       } else if (item.is_giveaway) {
         htmlA += '<button type="button" class="fchat-btn primary" onclick="claimGiveaway && claimGiveaway(); toggleFchat();"><i class="fas fa-gift"></i> Claim this gift</button>';
       } else {
-        htmlA += '<button type="button" class="fchat-btn primary" onclick="toggleFchat(); openSwapModal();"><i class="fas fa-exchange-alt"></i> Propose a Swap</button>';
+        htmlA += '<button type="button" class="fchat-btn primary" onclick="toggleFchat(); openSwapModal();"><i class="fas fa-exchange-alt"></i> <span data-i18n="propose_swap">' + t('propose_swap') + '</span></button>';
         if ((item.price || 0) > 0) {
-          htmlA += '<button type="button" class="fchat-btn amber" onclick="toggleFchat(); startBuy();"><i class="fas fa-shopping-cart"></i> Buy for ' + (item.price || 0).toLocaleString() + ' AED</button>';
+          htmlA += '<button type="button" class="fchat-btn amber" onclick="toggleFchat(); startBuy();"><i class="fas fa-shopping-cart"></i> <span data-i18n="product_buy">' + t('product_buy') + '</span> · ' + (item.price || 0).toLocaleString() + ' AED</button>';
         }
-        htmlA += '<button type="button" class="fchat-btn outline" onclick="toggleFchat(); openOfferModal();"><i class="fas fa-hand-holding-usd"></i> Make an Offer</button>';
+        htmlA += '<button type="button" class="fchat-btn outline" onclick="toggleFchat(); openOfferModal();"><i class="fas fa-hand-holding-usd"></i> <span data-i18n="product_make_offer">' + t('product_make_offer') + '</span></button>';
       }
       fActs.innerHTML = htmlA;
     }
