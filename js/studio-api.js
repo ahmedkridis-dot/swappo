@@ -18,7 +18,7 @@
       if (q.get('test')) sessionStorage.setItem('studio-test', q.get('test'));
       TEST = sessionStorage.getItem('studio-test') === 'card';
     } catch (e) {}
-    TEST = TEST || /^[0-9a-f]{48}$/.test(q.get('o') || q.get('resume') || '');   // the link of a card-test order
+    TEST = TEST || /^[0-9a-f]{48}$/.test(q.get('o') || q.get('resume') || '') || /^\/f\/(?!demo$)[a-z0-9]{10,24}$/.test(location.pathname);   // the links of a card-test order
   }
   var DEMO = C.sales !== 'open' && !TEST;
   var URL_ = 'https://cbhdjqionkvqiflmqchu.supabase.co/functions/v1/studio';

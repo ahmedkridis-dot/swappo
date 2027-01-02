@@ -26,7 +26,7 @@
   function title(f, kid) { return fill('studio_film_' + f.id, { name: '<bdi>' + esc(kid) + '</bdi>' }); }
 
   // The address printed on posters: always the official site, except in the demo.
-  function filmUrl(code) { return (!code || code === 'demo' ? location.origin : 'https://www.swappo.ae') + '/f/' + (code || 'demo'); }
+  function filmUrl(code) { return (!code || code === 'demo' || (window.StudioAPI && StudioAPI.test) ? location.origin : 'https://www.swappo.ae') + '/f/' + (code || 'demo'); }
   function qrOf(code) {
     var q = qrcode(0, 'M');
     q.addData(filmUrl(code));

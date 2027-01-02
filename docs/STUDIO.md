@@ -19,9 +19,9 @@ Films personnalisés vendus par Swappo. Pages : `pages/studio.html`, `studio-ord
 
 ## Mise en service, dans cet ordre
 Chaque étape touche la production : il faut l'accord d'Ahmed.
-1. Appliquer `supabase/migrations/063_studio_orders.sql` (fait le 1er janvier 2027), puis `064_studio_4k.sql` (pas encore fait).
-2. Déployer la fonction : `supabase functions deploy studio --no-verify-jwt`.
-3. Essai sans argent réel : secret `STUDIO_STRIPE_KEY` = clé **de test** Stripe, endpoint Stripe de test vers `/functions/v1/studio` (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `charge.refunded`), secret `STUDIO_WEBHOOK_SECRET`. Passer `sales: 'open'` dans le catalogue sur la branche de test et payer avec 4242 4242 4242 4242.
+1. Appliquer `supabase/migrations/063_studio_orders.sql` (fait le 1er janvier 2027), puis `064_studio_4k.sql` (fait le 2 janvier 2027).
+2. Déployer la fonction : `supabase functions deploy studio --no-verify-jwt` (version avec la 4K déployée le 2 janvier 2027 ; à refaire après chaque changement de prix).
+3. Essai sans argent réel (en place depuis le 2 janvier 2027) : secret `STUDIO_STRIPE_KEY` = clé **de test** Stripe, endpoint Stripe de test vers `/functions/v1/studio` (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `charge.refunded`), secret `STUDIO_WEBHOOK_SECRET`. Sur un aperçu Vercel, ouvrir `/pages/studio.html?test=card`, commander et payer avec 4242 4242 4242 4242, date future, code au choix. Le catalogue reste sur `sales: 'demo'`. Des images d'exemple partent à la place des photos.
 4. Ventes réelles : même endpoint en mode réel, nouveau `STUDIO_WEBHOOK_SECRET`, retirer `STUDIO_STRIPE_KEY` (la clé de Swappo Pro est alors utilisée) et mettre `STUDIO_OPEN=1` dans les secrets de la fonction. Sans ce dernier, elle refuse tout paiement réel.
 5. Ouvrir les pages : `STUDIO_OPEN=1` sur Vercel, puis redéployer. Le bouton, les liens, les parties Studio des conditions et de la confidentialité, l'ouverture à Google (`studio.html` en 5 langues) et le sitemap suivent tous ce seul réglage.
 
