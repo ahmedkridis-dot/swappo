@@ -323,6 +323,7 @@ function openMobileMenu(prefix, pagesPrefix) {
         <li><a href="${prefix}index.html"><i class="fas fa-home"></i> Home</a></li>
         <li><a href="${pagesPrefix}catalogue.html"><i class="fas fa-store"></i> Swap Market</a></li>
         <li><a href="${pagesPrefix}giveaway.html"><i class="fas fa-gift"></i> Gift Corner</a></li>
+        ${document.querySelector('script[src*="studio-switch.js"]') ? `<li><a href="${pagesPrefix}studio.html"><i class="fas fa-film"></i> Swappo Studio</a></li>` : ''}
         <li><a href="${pagesPrefix}publier.html"><i class="fas fa-plus-circle"></i> Drop an Item</a></li>
         <li><a href="${pagesPrefix}chat.html"><i class="fas fa-comments"></i> SwapChat</a></li>
         <li><a href="${pagesPrefix}profile.html"><i class="fas fa-user"></i> My Swaps</a></li>
