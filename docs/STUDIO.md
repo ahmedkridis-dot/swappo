@@ -17,6 +17,11 @@ Films personnalisés vendus par Swappo. Pages : `pages/studio.html`, `studio-ord
 - `STUDIO_PREVIEW_KEY` (Vercel, 24 caractères au moins) : ouvrir une fois `/pages/studio.html?studio_key=…` donne l'accès pendant 30 jours sur cet appareil.
 - `STUDIO_OPEN=1` (Vercel) : ouvert à tous, sauf ce guide et la page d'essai WhatsApp, qui demandent toujours la clé.
 
+## Parcours du parent
+- Ce que le parent saisit reste dans l'onglet (`sessionStorage`, clé `studio-order`) pour survivre à un rechargement, et s'efface une fois la commande payée ou l'onglet fermé.
+- Un film choisi sur la page d'accueil mène directement à « Qui est le héros ? ». Le total est sur le bouton dès le premier choix.
+- La page de suivi se met à jour seule après le paiement et quand le parent y revient.
+
 ## Mise en service, dans cet ordre
 Chaque étape touche la production : il faut l'accord d'Ahmed.
 1. Appliquer `supabase/migrations/063_studio_orders.sql` (fait le 1er janvier 2027), puis `064_studio_4k.sql` (fait le 2 janvier 2027).

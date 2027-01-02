@@ -65,7 +65,7 @@
         for (const m of mutations) {
           for (const node of m.addedNodes) {
             if (node.nodeType === 1) {
-              enhanceOne(node);
+              if (node.hasAttribute('onclick')) enhanceOne(node);   // not every added node: text was announced as a button
               if (node.querySelectorAll) enhance(node);
             }
           }

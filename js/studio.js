@@ -1,7 +1,7 @@
 /* ============================================
    Swappo Studio — film list, poster, order screens, film page.
    Films, lengths and prices: js/studio-catalog.js. Server: js/studio-api.js.
-   What the parent types stays in this page's memory until the payment.
+   What the parent types stays in this browser tab until the payment.
    ============================================ */
 (function () {
   'use strict';
@@ -85,7 +85,7 @@
       el.hidden = !API.demo && !API.test;
       if (API.test) el.querySelector('span').textContent = tr('studio_card_note');
     });
-    document.querySelectorAll('[data-4k-short]').forEach(function (el) { el.textContent = '+ ' + C.price4k + ' AED'; });
+    document.querySelectorAll('[data-from-price]').forEach(function (el) { el.textContent = fill('studio_from', { min: minutes(LENGTHS[0]), n: LENGTHS[0].price }) + (C.pricesFinal ? '' : ' (' + tr('studio_test_price') + ')'); });
     document.querySelectorAll('[data-4k-price]').forEach(function (el) { el.textContent = fill('studio_4k_add', { n: C.price4k }); });
     document.querySelectorAll('[data-frame-price]').forEach(function (el) { el.textContent = fill('studio_frame_add', { n: C.framePrice }); });
   }
@@ -106,7 +106,8 @@
     if (step !== stepNow()) history.replaceState(null, '', location.pathname + location.search + '#' + step);
     STEPS.forEach(function (s) { $('st-step-' + s).hidden = s !== step; });
     $('st-progress').style.width = (n + 1) * 33.34 + '%';
-    $('st-progress-box').setAttribute('aria-label', fill('studio_step', { n: n + 1 }));
+    $('st-stepn').textContent = fill('studio_step', { n: n + 1 });
+    renderChosen();
 
     $('st-pick').innerHTML = FILMS.map(function (f) {
       return '<button type="button" class="product-card" data-film="' + f.id + '" aria-pressed="' + (order.films.indexOf(f.id) !== -1) + '">' + cardInner(f, order.kid || demoKid(f)) + '</button>';
@@ -120,11 +121,12 @@
 
     var total = C.total(order), go = $('st-go');
     go.disabled = busy || (step === 'film' && !count);
-    go.textContent = busy ? tr('studio_pay_wait') : step === 'film' && !count ? tr('studio_pick_one') : step !== 'receive' ? tr('studio_continue')
+    go.textContent = busy ? tr('studio_pay_wait') : step === 'film' && !count ? tr('studio_pick_one') : step !== 'receive' ? tr('studio_continue') + ' · ' + total + ' AED'
       : fill(API.demo ? 'studio_pay_test' : 'studio_pay', { n: total });
 
     if (step === 'receive') {
       renderReceive();
+      document.querySelector('[data-4k-short]').textContent = '+ ' + C.price4k * count + ' AED';   // for every film of the order
       $('st-sum').innerHTML = order.films.map(function (id) {
         return '<div class="st-sum-row"><span>' + title(film(id), order.kid) + ' · ' + esc(minutes(len)) + ' · HD</span><span>' + len.price + ' AED</span></div>';
       }).join('') +
@@ -132,6 +134,33 @@
         (order.frame ? '<div class="st-sum-row"><span>' + esc(tr('studio_frame_line')) + (count > 1 ? ' × ' + count : '') + '</span><span>' + C.framePrice * count + ' AED</span></div>' : '') +
         '<div class="st-sum-row"><span>' + esc(tr('studio_total')) + (C.pricesFinal ? '' : ' (' + esc(tr('studio_test_price')) + ')') + '</span><span>' + total + ' AED</span></div>';
     }
+    keep();
+  }
+  // The film chosen, reminded above the form; its title takes the child's name as it is typed.
+  function renderChosen() {
+    var kid = $('st-kid').value.trim();
+    $('st-chosen').innerHTML = order.films.map(function (id) {
+      var f = film(id);
+      return '<div>' + f.art + '<b>' + (kid ? title(f, kid) : esc(tr('studio_p_' + id).replace('|', ' '))) + '</b></div>';
+    }).join('');
+  }
+  // Kept in this tab only, so that a reload or a phone call does not empty the form.
+  // Erased once the order is paid (js/studio-track.js) or when the tab is closed.
+  var KEEP = 'studio-order';
+  function keep() { try { sessionStorage.setItem(KEEP, JSON.stringify(Object.assign({}, order, { kid: $('st-kid').value, tel: $('st-tel').value }))); } catch (e) {} }
+  function phone(v) { var d = v.replace(/\D/g, ''); return d.length >= 9 && d.length <= 15 ? d : ''; }
+  function fillForm(tel) {
+    $('st-kid').value = order.kid; $('st-tel').value = tel || order.tel; $('st-4k').checked = order.uhd;
+    var a = document.querySelector('input[name="age"][value="' + Number(order.age) + '"]'); if (a) a.checked = true;
+    document.querySelector('input[name="format"][value="' + (order.frame ? 'frame' : 'qr') + '"]').checked = true;
+  }
+  function restore() {
+    var k; try { k = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
+    if (!k || !Array.isArray(k.films)) return '';
+    order.films = k.films.filter(film); chooseLength(k.length);
+    order.uhd = k.uhd === true; order.frame = k.frame === true;
+    order.kid = String(k.kid || '').trim().slice(0, 14); order.age = String(k.age || ''); order.tel = phone(String(k.tel || ''));
+    return String(k.tel || '');
   }
   // What the parent gets, shown with the film they chose and the child's name.
   var onWall = '';
@@ -140,7 +169,7 @@
       $(framed ? 'st-recv-p1' : 'st-recv-p0').textContent = C.total({ films: order.films, length: order.length, uhd: order.uhd, frame: framed }) + ' AED';
     });
     if (order.films.indexOf(onWall) === -1) onWall = order.films[0];
-    var f = film(onWall), key = [onWall, order.kid, order.films.join(), typeof getCurrentLang === 'function' ? getCurrentLang() : ''].join('|');
+    var f = film(onWall), key = [onWall, order.kid, order.films.join(), tr('studio_recv_near')].join('|');
     if ($('st-recv-room').getAttribute('data-for') === key) return;
     $('st-recv-room').setAttribute('data-for', key);
     $('st-recv-qr').innerHTML = '<span class="st-qr">' + qr() + '</span>';
@@ -168,8 +197,7 @@
     order.kid = $('st-kid').value.trim();
     var a = document.querySelector('input[name="age"]:checked');
     order.age = a ? a.value : '';
-    var digits = $('st-tel').value.replace(/\D/g, '');
-    order.tel = digits.length >= 9 && digits.length <= 15 ? digits : '';
+    order.tel = phone($('st-tel').value);
     err('st-e-kid', order.kid ? '' : 'studio_err_name');
     err('st-e-age', order.age ? '' : 'studio_err_age');
     err('st-e-tel', order.tel ? '' : 'studio_err_tel');
@@ -186,26 +214,32 @@
   function wireOrder() {
     if (!$('st-order')) return;
     var q = new URLSearchParams(location.search);
-    if (film(q.get('film'))) order.films = [q.get('film')];
+    var tel = restore();
+    var picked = film(q.get('film'));
+    if (picked) order.films = [picked.id];
     chooseLength(q.get('length'));
-    if (q.get('format') === 'qr') setFrame(false);
+    if (q.get('format') === 'qr') order.frame = false;
+    fillForm(tel);
+    // These choices are taken into account: a reload must not bring them back. A film
+    // chosen on the page before is not asked for again.
+    ['film', 'length', 'format'].forEach(function (k) { q.delete(k); });
+    if (location.search) history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + (picked && !location.hash && LENGTHS.length < 2 ? '#child' : location.hash));
     // Back from a payment that was not finished: everything is still there.
     if (q.get('resume')) API.call('order', { token: q.get('resume') }).then(function (o) {
       if (o.status !== 'pending') { location.replace('/pages/studio-track.html?o=' + encodeURIComponent(q.get('resume'))); return; }
       order.films = o.films.map(function (f) { return f.film; }); order.kid = o.kid; order.age = String(o.age); order.tel = o.tel;
-      chooseLength(o.length); order.uhd = $('st-4k').checked = !!o.uhd;
-      setFrame(o.frame);
-      $('st-kid').value = o.kid; $('st-tel').value = o.tel;
-      var a = document.querySelector('input[name="age"][value="' + Number(o.age) + '"]'); if (a) a.checked = true;
+      chooseLength(o.length); order.uhd = !!o.uhd; order.frame = !!o.frame;
+      fillForm();
       history.replaceState(null, '', location.pathname + '#receive');
       renderOrder();
-    }, function () {});
+    }, function () { if (!order.films.length) err('st-e-film', 'studio_x_resume'); });
     function setFrame(on) { order.frame = on; document.querySelector('input[name="format"][value="' + (on ? 'frame' : 'qr') + '"]').checked = true; }
     $('st-pick').addEventListener('click', function (e) {
       var b = e.target.closest('[data-film]');
       if (!b) return;
       var id = b.getAttribute('data-film'), i = order.films.indexOf(id);
       if (i !== -1) order.films.splice(i, 1); else if (order.films.length < C.maxFilms) order.films.push(id);
+      err('st-e-film', '');
       renderOrder();
       document.querySelector('[data-film="' + id + '"]').focus({ preventScroll: true });
     });
@@ -222,13 +256,14 @@
       onWall = b.getAttribute('data-onwall'); setFrame(true); renderOrder();
       document.querySelector('[data-onwall="' + onWall + '"]').focus({ preventScroll: true });
     });
-    $('st-4k').checked = false;
     $('st-4k').addEventListener('change', function () { order.uhd = this.checked; renderOrder(); });
     $('st-go').addEventListener('click', next);
     $('st-child-form').addEventListener('submit', function (e) { e.preventDefault(); next(); });
-    $('st-kid').addEventListener('input', function () { err('st-e-kid', ''); });
+    $('st-change-film').addEventListener('click', function () { location.hash = 'film'; });
+    $('st-order').addEventListener('input', keep);
+    $('st-kid').addEventListener('input', function () { err('st-e-kid', ''); renderChosen(); });
     $('st-tel').addEventListener('input', function () { err('st-e-tel', ''); });
-    document.querySelector('.st-ages').addEventListener('change', function () { err('st-e-age', ''); });
+    document.querySelector('.st-ages').addEventListener('change', function (e) { order.age = e.target.value; err('st-e-age', ''); keep(); });
     $('st-back').addEventListener('click', function () {
       var s = stepNow();
       if (s === 'film') location.href = '/pages/studio.html';
@@ -236,7 +271,10 @@
     });
     // The browser's back button after Stripe brings the page back as it was left.
     window.addEventListener('pageshow', function () { busy = false; renderOrder(); });
-    window.addEventListener('hashchange', function () { renderOrder(); scrollTo(0, 0); });
+    window.addEventListener('hashchange', function () {
+      renderOrder(); scrollTo(0, 0);
+      document.querySelector('#st-step-' + stepNow() + ' h1').focus({ preventScroll: true });   // screen readers hear the new step
+    });
   }
 
   // ── Film page: what a QR code opens ──

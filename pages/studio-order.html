@@ -46,20 +46,22 @@
   <main class="st-order" id="main">
     <div id="st-order">
       <div id="st-top">
-        <button type="button" class="st-back" id="st-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span data-i18n="studio_back">Back</span></button>
-        <div class="st-progress" id="st-progress-box" role="img" aria-label="Step 1 of 3"><span id="st-progress"></span></div>
+        <button type="button" class="st-back" id="st-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span data-i18n="studio_back">Back</span></button><span class="st-stepn" id="st-stepn">Step 1 of 3</span>
+        <div class="st-progress" aria-hidden="true"><span id="st-progress"></span></div>
       </div>
 
       <section id="st-step-film">
-        <h1 data-i18n="studio_o1_title">Which film?</h1>
+        <h1 tabindex="-1" data-i18n="studio_o1_title">Which film?</h1>
         <p class="st-lead" data-i18n="studio_o1_lead">Choose one, or several to start a collection.</p>
+        <p class="st-err" id="st-e-film" role="alert"></p>
         <div class="st-films" id="st-pick"></div>
         <p class="st-note" data-i18n="studio_films_note">The children in these pictures are imaginary, created with AI. The films are in preparation.</p>
       </section>
 
       <section id="st-step-child" hidden>
-        <h1 data-i18n="studio_o2_title">Who is the hero?</h1>
+        <h1 tabindex="-1" data-i18n="studio_o2_title">Who is the hero?</h1>
         <p class="st-lead" data-i18n="studio_o2_lead">No account, no password. The photos come later.</p>
+        <div class="st-chosen st-narrow"><div id="st-chosen"></div><button type="button" class="st-link" id="st-change-film" data-i18n="studio_change">Change</button></div>
         <form id="st-child-form" class="st-narrow" novalidate>
           <label class="form-label" for="st-kid" data-i18n="studio_l_name">Child's first name</label>
           <input class="form-input" id="st-kid" type="text" maxlength="14" autocomplete="off" aria-describedby="st-e-kid">
@@ -67,8 +69,8 @@
           <fieldset class="st-ages" aria-describedby="st-e-age"><legend class="form-label" data-i18n="studio_l_age">Age</legend><label><input type="radio" name="age" value="3">3</label><label><input type="radio" name="age" value="4">4</label><label><input type="radio" name="age" value="5">5</label><label><input type="radio" name="age" value="6">6</label><label><input type="radio" name="age" value="7">7</label><label><input type="radio" name="age" value="8">8</label><label><input type="radio" name="age" value="9">9</label><label><input type="radio" name="age" value="10">10</label><label><input type="radio" name="age" value="11">11</label><label><input type="radio" name="age" value="12">12</label></fieldset>
           <p class="st-err" id="st-e-age" role="alert"></p>
           <label class="form-label" for="st-tel" data-i18n="studio_l_tel">Your WhatsApp number</label>
-          <input class="form-input" id="st-tel" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="050 555 0142" aria-describedby="st-h-tel st-e-tel">
-          <p class="st-hint" id="st-h-tel" data-i18n="studio_l_tel_d">We write to you there for the photos, the character and the film.</p>
+          <input class="form-input" id="st-tel" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050 555 0142" aria-describedby="st-h-tel st-e-tel">
+          <p class="st-hint" id="st-h-tel" data-i18n="studio_l_tel_d">To reach you about this order. Each step arrives by email.</p>
           <p class="st-err" id="st-e-tel" role="alert"></p>
           <button type="submit" hidden></button>
         </form>
@@ -76,7 +78,7 @@
       </section>
 
       <section id="st-step-receive" hidden>
-        <h1 data-i18n="studio_o3_title" style="margin-bottom:24px;">How would you like to receive it?</h1>
+        <h1 tabindex="-1" data-i18n="studio_o3_title" style="margin-bottom:24px;">How would you like to receive it?</h1>
         <fieldset class="st-recv" data-i18n-aria-label="studio_o3_title" aria-label="How would you like to receive it?">
           <div class="st-recv-card">
             <label class="st-recv-qr"><input type="radio" name="format" value="qr" checked><span id="st-recv-qr" aria-hidden="true"></span><span class="st-recv-text"><b><span data-i18n="studio_offer_qr">Film and QR code</span> <bdi dir="ltr" id="st-recv-p0"></bdi></b><span data-i18n="studio_recv_qr_d">A private link and this QR code, by email. Scan it and the film opens.</span></span></label>
@@ -97,6 +99,7 @@
         <p class="st-note"><i class="fas fa-lock" aria-hidden="true"></i> <span data-i18n="studio_pay_safe">Secure card payment with Stripe. Swappo never sees your card number.</span> <a href="/pages/terms.html" data-i18n="footer_terms">Terms of use</a></p>
         <div class="st-test" data-demo-only><i class="fas fa-flask" aria-hidden="true"></i><span data-i18n="studio_test_note">Test version: nothing is charged, and nothing you type leaves this phone.</span></div>
       </section>
+      <p><a class="st-back" href="https://wa.me/971543125559" target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> <span data-i18n="studio_t_help">A question? Write to us on WhatsApp</span></a></p>
     </div>
   </main>
 
